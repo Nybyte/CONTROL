@@ -1,1 +1,119 @@
+# Formulario de Control (EPSC - UPC)
+
+## Índice
+
+- [1. Tabla de Transformadas de Laplace y Z](#1-tabla-de-transformadas-de-laplace-y-z)
+- [2. Teorema del Valor Final](#2-teorema-del-valor-final)
+- [3. Sistema de 2.º orden y ecuación característica](#3-sistema-de-2º-orden-y-ecuación-característica)
+- [4. Fórmula de Poisson (señal muestreada)](#4-fórmula-de-poisson-señal-muestreada)
+- [5. Error en régimen permanente](#5-error-en-régimen-permanente)
+- [6. Residuos para Transformada Z inversa (en $z$)](#6-residuos-para-transformada-z-inversa-en-z)
+- [7. Residuos para discretización (en $s$)](#7-residuos-para-discretización-en-s)
+- [8. Tabla y Criterio de Jury](#8-tabla-y-criterio-de-jury)
+
+---
+
+## 1. Tabla de Transformadas de Laplace y Z
+
+| N.º | $f(t)$ (F. Continua) | $f(kT)$ (F. Discreta) | $F(s)$ (T. de Laplace) | $F(z)$ (Transformada Z) |
+| :-: | :--: | :--: | :--: | :--: |
+| 1 | $\delta(t)$ | $\delta(kT)$ | $1$ | $1$ |
+| 2 | $u(t)$ | $u(kT)$ | $\frac{1}{s}$ | $\frac{z}{z-1}$ |
+| 3 | $t$ | $kT$ | $\frac{1}{s^2}$ | $\frac{Tz}{(z-1)^2}$ |
+| 4 | $t^2$ | $(kT)^2$ | $\frac{2}{s^3}$ | $\frac{T^2 z(z+1)}{(z-1)^3}$ |
+| 5 | $t^3$ | $(kT)^3$ | $\frac{6}{s^4}$ | $\frac{T^3 z(z^2+4z+1)}{(z-1)^4}$ |
+| 6 | $e^{-at}$ | $e^{-akT}$ | $\frac{1}{s+a}$ | $\frac{z}{z-e^{-aT}}$ |
+| 7 | $t e^{-at}$ | $kT e^{-akT}$ | $\frac{1}{(s+a)^2}$ | $\frac{T e^{-aT} z}{(z-e^{-aT})^2}$ |
+| 8 | $t^2 e^{-at}$ | $(kT)^2 e^{-akT}$ | $\frac{2}{(s+a)^3}$ | $\frac{T^2 e^{-aT} z(z+e^{-aT})}{(z-e^{-aT})^3}$ |
+| 9 | $\sin(bt)$ | $\sin(bkT)$ | $\frac{b}{s^2+b^2}$ | $\frac{z\sin(bT)}{z^2-2z\cos(bT)+1}$ |
+| 10 | $\cos(bt)$ | $\cos(bkT)$ | $\frac{s}{s^2+b^2}$ | $\frac{z^2-z\cos(bT)}{z^2-2z\cos(bT)+1}$ |
+| 11 | $e^{-at}\sin(bt)$ | $e^{-akT}\sin(bkT)$ | $\frac{b}{(s+a)^2+b^2}$ | $\frac{z e^{-aT}\sin(bT)}{z^2-2z e^{-aT}\cos(bT)+e^{-2aT}}$ |
+| 12* | $e^{-at}\cos(bt)$ | $e^{-akT}\cos(bkT)$ | $\frac{s+a}{(s+a)^2+b^2}$ | $\frac{z^2-z e^{-aT}\cos(bT)}{z^2-2z e^{-aT}\cos(bT)+e^{-2aT}}$ |
+
+*\*Nota: la fila 12 aparece cortada en la imagen original; se incluye el par estándar correspondiente para completar la tabla.*
+
+---
+
+## 2. Teorema del Valor Final
+
+$$x(\infty) = \lim_{k\to\infty} x(k) = \lim_{z\to 1}\left[(1 - z^{-1})X(z)\right]$$
+
+*(Válido si todos los polos de $(1 - z^{-1})X(z)$ están estrictamente dentro del círculo unidad.)*
+
+---
+
+## 3. Sistema de 2.º orden y ecuación característica
+
+$$G(s) = \frac{\omega_n^2}{s^2 + 2\xi\omega_n s + \omega_n^2}$$
+
+$$s_{1,2} = -\sigma \pm j\omega = -\xi\omega_n \pm j\omega_n\sqrt{1 - \xi^2}$$
+
+Ecuación característica discreta de 2.º orden (con $z = e^{sT}$):
+
+$$EC(z) = z^2 - 2ze^{-T\sigma}\cos(T\omega) + e^{-2T\sigma}$$
+
+---
+
+## 4. Fórmula de Poisson (señal muestreada)
+
+$$X^*(s) = \frac{1}{T}\sum_{k=-\infty}^{\infty} X(s + j\omega_s k) + \frac{1}{2}x(0^+)$$
+
+donde $\omega_s = \frac{2\pi}{T}$.
+
+---
+
+## 5. Error en régimen permanente
+
+$$e(\infty) = \lim_{z\to 1}(z - 1)\frac{1}{1 + \overline{G_{h0}G}H(z)\,D(z)}R(z)$$
+
+---
+
+## 6. Residuos para Transformada Z inversa (en $z$)
+
+Polo simple en $z_i$:
+
+$$k_i = \lim_{z\to z_i}(z - z_i)X(z)z^{k-1}$$
+
+Polo múltiple en $z_i$ de orden $m$:
+
+$$k_i = \frac{1}{(m-1)!}\lim_{z\to z_i}\frac{d^{(m-1)}}{dz^{(m-1)}}(z - z_i)^m X(z)z^{k-1}$$
+
+---
+
+## 7. Residuos para discretización (en $s$)
+
+Polo simple en $s_i$:
+
+$$k_i = \lim_{s\to s_i}(s - s_i)X(s)\frac{z}{z - e^{Ts}}$$
+
+Polo múltiple en $s_i$ de orden $p$:
+
+$$k_i = \frac{1}{(p-1)!}\lim_{s\to s_i}\frac{d^{p-1}}{ds^{p-1}}(s - s_i)^p X(s)\frac{z}{z - e^{Ts}}$$
+
+---
+
+## 8. Tabla y Criterio de Jury
+
+Para el polinomio $P(z) = a_n z^n + a_{n-1} z^{n-1} + \dots + a_1 z + a_0$ con $a_n > 0$:
+
+| Fila | $z^0$ | $z^1$ | $z^2$ | $z^3$ | $z^{n-2}$ | $z^{n-1}$ | $z^n$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 1 | $a_0$ | $a_1$ | $a_2$ | $a_3$ | $a_{n-2}$ | $a_{n-1}$ | $a_n$ |
+| 2 | $a_n$ | $a_{n-1}$ | $a_{n-2}$ | $a_{n-3}$ | $a_2$ | $a_1$ | $a_0$ |
+| 3 | $b_0$ | $b_1$ | $b_2$ | $b_3$ | $b_{n-2}$ | $b_{n-1}$ | |
+| 4 | $b_{n-1}$ | $b_{n-2}$ | $b_{n-3}$ | $b_{n-4}$ | $b_1$ | $b_0$ | |
+| 5 | $c_0$ | $c_1$ | $c_2$ | $\dots$ | $c_{n-2}$ | | |
+| 6 | $c_{n-2}$ | $c_{n-3}$ | $c_{n-4}$ | $\dots$ | $c_0$ | | |
+| $2n-4$ | | | | | | | |
+| $2n-3$ | $m_0$ | $m_1$ | $m_2$ | | | | |
+
+Cálculo de coeficientes por determinantes:
+
+$$b_k = \begin{vmatrix} a_0 & a_{n-k} \\ a_n & a_k \end{vmatrix}, \qquad c_k = \begin{vmatrix} b_0 & b_{n-1-k} \\ b_{n-1} & b_k \end{vmatrix}, \qquad d_k = \begin{vmatrix} c_0 & c_{n-2-k} \\ c_{n-2} & c_k \end{vmatrix}, \dots$$
+
+Condiciones necesarias y suficientes de estabilidad:
+
+$$P(1) > 0, \qquad (-1)^n P(-1) > 0, \qquad |a_0| < a_n$$
+
+$$|b_0| > |b_{n-1}|, \qquad |c_0| > |c_{n-2}|, \qquad \dots, \qquad |m_0| > |m_2|$$
 
