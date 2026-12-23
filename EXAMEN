@@ -1,0 +1,10122 @@
+# Prob. Control
+
+EPSC
+
+## Índice
+
+[Problema 1](#1)
+
+[Problema 2](#2)
+
+[Problema 3](#3)
+
+[Problema 4](#4)
+
+[Problema 5](#5)
+
+[Problema 6](#6)
+
+[Problema 7](#7)
+
+[Problema 8](#8)
+
+[Problema 9](#9)
+
+[Prob. 10](#10)
+
+[Prob. 11](#11)
+
+[Prob. 12](#12)
+
+[Prob. 13](#13)
+
+[Prob. 14](#14)
+
+[Prob. 15](#15)
+
+[Prob. 16](#16)
+
+[Prob. 17](#17)
+
+[Prob. 18](#18)
+
+[Prob. 19](#19)
+
+[Prob. 20](#20)
+
+---
+
+<a name="1"></a>
+
+## Problema 1
+
+**Enunciado:**
+
+1. (2p)
+Un sistema tiene
+como función de
+transferencia en
+lazo abierto la
+siguiente:
+
+$G(z) = \frac{z + 0.75}{2z^2 - 3z + 1.20}$
+
+Se sabe que el
+periodo de
+muestreo es 0.1
+y se desea
+cerrar un lazo
+de forma que el
+sistema tenga
+factor de
+amortiguamiento
+0.7 y frecuencia
+natural de
+0.5 rad/seg.
+Para ello
+obtenga un
+controlador del
+tipo:
+
+$U(z) = \frac{P(z)}{M(z)}R(z) - \frac{S(z)}{M(z)}Y(z)$
+
+donde R es la
+referencia e Y
+la salida del
+sistema,
+haciendo además
+que el sistema
+pase a ser de
+tipo I.
+
+Suponiendo que
+el resultado va
+a implementarse
+en un PC con
+una tarjeta de
+adquisición de
+datos, escriba
+el pseudocódigo
+necesario,
+utilizando
+funciones
+hipotéticas de
+lectura y
+escritura en
+puertos.
+
+---
+
+## Apartado a)
+
+Controlador RST
+y tipo I:
+Obtener M(z),
+S(z) y P(z).
+
+### 1. Planta
+
+Teoría (diseño
+polinomial RST):
+El denominador
+de la planta se
+normaliza a un
+polinomio mónico
+para definir de
+forma única la
+ley de control.
+
+Dividiendo entre
+dos numerador y
+denominador:
+
+$G(z) = \frac{B(z)}{A(z)}$
+
+$G(z) = \frac{0.5z + 0.375}{z^2 - 1.5z + 0.6}$
+
+Polinomios de
+la planta:
+
+$B(z) = 0.5z + 0.375$
+
+$A(z) = z^2 - 1.5z + 0.6$
+
+Teoría (tipo de
+sistema en
+discreto):
+Un sistema es de
+tipo uno si su
+lazo abierto
+posee un polo en
+la unidad.
+
+Evaluamos el
+denominador en
+la unidad:
+
+$A(1) = 1^2 - 1.5(1) + 0.6$
+
+$A(1) = 1 - 1.5 + 0.6$
+
+$A(1) = 0.1 \neq 0$
+
+Como no tiene
+polo en uno, la
+planta es de
+tipo cero.
+
+Cálculo del cero
+de la planta:
+
+$B(z) = 0$
+
+$0.5z + 0.375 = 0$
+
+$0.5z = -0.375$
+
+$z = -\frac{0.375}{0.5}$
+
+$z = -0.75$
+
+Teoría (criterio
+cancelación de
+ceros):
+No deben
+cancelarse ceros
+en el eje real
+negativo aunque
+estén dentro del
+círculo unidad.
+Cancelarlo crea
+un polo real
+negativo en el
+controlador que
+produce una
+señal alternante
+en cada muestra
+(efecto ringing
+o rizado).
+
+Factorización de
+ceros de planta:
+
+$B^+(z) = 1$
+
+$B^-(z) = 0.5z + 0.375$
+
+---
+
+### 2. Polos
+
+Datos de diseño:
+
+$T = 0.1\ \mathrm{s}$
+
+$\zeta = 0.7$
+
+$\omega_n = 0.5\ \mathrm{rad/s}$
+
+Teoría (sistema
+continuo patrón
+de 2º orden):
+El factor de
+amortiguamiento
+y la frecuencia
+natural definen
+la ecuación:
+
+$s^2 + 2\zeta\omega_n s + \omega_n^2 = 0$
+
+Sus polos
+complejos
+conjugados son:
+
+$s_{1,2} = -\sigma \pm j\omega_d$
+
+Cálculo de la
+atenuación:
+
+$\sigma = \zeta\omega_n$
+
+$\sigma = 0.7 \cdot 0.5$
+
+$\sigma = 0.35\ \mathrm{s}^{-1}$
+
+Frecuencia
+natural
+amortiguada:
+
+$\omega_d = \omega_n\sqrt{1 - \zeta^2}$
+
+$\omega_d = 0.5\sqrt{1 - 0.7^2}$
+
+$\omega_d = 0.5\sqrt{1 - 0.49}$
+
+$\omega_d = 0.5\sqrt{0.51}$
+
+$\omega_d \approx 0.35707\ \mathrm{rad/s}$
+
+Teoría (mapeo
+entre planos
+continuo y
+discreto):
+Al muestrear con
+periodo fijo,
+los polos se
+transforman por
+la relación:
+
+$z = e^{sT}$
+
+Polos discretos
+deseados:
+
+$z_{1,2} = e^{(-\sigma \pm j\omega_d)T}$
+
+$z_{1,2} = r e^{\pm j\theta}$
+
+Módulo del polo:
+
+$r = e^{-\sigma T}$
+
+$r = e^{-0.35 \cdot 0.1}$
+
+$r = e^{-0.035}$
+
+$r \approx 0.96561$
+
+Cuadrado del
+módulo:
+
+$r^2 = e^{-0.07}$
+
+$r^2 \approx 0.93239$
+
+$r^2 \approx 0.9324$
+
+Ángulo en
+radianes:
+
+$\theta = \omega_d T$
+
+$\theta = 0.35707 \cdot 0.1$
+
+$\theta \approx 0.03571\ \mathrm{rad}$
+
+Coseno del
+ángulo:
+
+$\cos(\theta) = \cos(0.03571)$
+
+$\cos(\theta) \approx 0.99936$
+
+Polinomio
+deseado de lazo
+cerrado:
+
+$A_m(z) = (z - r e^{j\theta})(z - r e^{-j\theta})$
+
+$A_m(z) = z^2 - 2r\cos(\theta)z + r^2$
+
+Coeficiente
+lineal:
+
+$2r\cos(\theta) = 2(0.96561)(0.99936)$
+
+$2r\cos(\theta) \approx 1.9300$
+
+Polinomio
+resultante:
+
+$A_m(z) = z^2 - 1.9300z + 0.9324$
+
+---
+
+### 3. Tipo I
+
+Controlador
+solicitado:
+
+$U(z) = \frac{P(z)}{M(z)}R(z) - \frac{S(z)}{M(z)}Y(z)$
+
+Teoría (control
+de dos grados
+de libertad):
+Esta estructura
+separa el diseño
+de regulación y
+el seguimiento
+de referencia.
+
+Ecuaciones del
+sistema en lazo:
+
+$M(z)U(z) = P(z)R(z) - S(z)Y(z)$
+
+$A(z)Y(z) = B(z)U(z)$
+
+Multiplicando la
+planta por el
+denominador del
+controlador:
+
+$A(z)M(z)Y(z) = B(z)M(z)U(z)$
+
+Sustituyendo la
+ley de control:
+
+$A(z)M(z)Y(z) = B(z)P(z)R(z) - B(z)S(z)Y(z)$
+
+Agrupando los
+términos de
+salida:
+
+$(A(z)M(z) + B(z)S(z))Y(z) = B(z)P(z)R(z)$
+
+Transferencia en
+lazo cerrado:
+
+$H(z) = \frac{Y(z)}{R(z)}$
+
+$H(z) = \frac{B(z)P(z)}{A(z)M(z) + B(z)S(z)}$
+
+Teoría (Modelo
+Interno - IMP):
+Para que el lazo
+sea de tipo uno
+(error estático
+nulo ante
+escalón), el
+polo del escalón
+debe incluirse
+en lazo abierto.
+
+Como la planta
+no tiene polo en
+la unidad, se
+fuerza un
+integrador en el
+controlador:
+
+$M(z) = (z - 1)M'(z)$
+
+Planta aumentada
+con integrador:
+
+$\tilde{A}(z) = A(z)(z - 1)$
+
+$\tilde{A}(z) = (z^2 - 1.5z + 0.6)(z - 1)$
+
+$\tilde{A}(z) = z^3 - z^2 - 1.5z^2 + 1.5z + 0.6z - 0.6$
+
+$\tilde{A}(z) = z^3 - 2.5z^2 + 2.1z - 0.6$
+
+---
+
+### 4. Grados
+
+Teoría (regla
+de causalidad):
+El controlador
+es causal si no
+usa muestras del
+futuro, lo que
+exige:
+
+$\deg(M) \ge \deg(S)$
+
+$\deg(M) \ge \deg(P)$
+
+Teoría (grados
+mínimos):
+Para solución
+única de grado
+mínimo, el grado
+de S debe ser:
+
+$\deg(\tilde{A}) = 3$
+
+$\deg(S) = \deg(\tilde{A}) - 1$
+
+$\deg(S) = 2$
+
+Por causalidad:
+
+$\deg(M) = 2$
+
+Como M tiene el
+integrador:
+
+$\deg(M') = \deg(M) - 1$
+
+$\deg(M') = 1$
+
+Polinomios
+incógnita:
+
+$M'(z) = z + m_0$
+
+$S(z) = s_2 z^2 + s_1 z + s_0$
+
+Grado de lazo
+cerrado total:
+
+$\deg(A_c) = \deg(\tilde{A}) + \deg(M')$
+
+$\deg(A_c) = 3 + 1 = 4$
+
+Teoría (polos de
+observador):
+Los polos
+restantes forman
+el observador:
+
+$\deg(A_o) = \deg(A_c) - \deg(A_m)$
+
+$\deg(A_o) = 4 - 2 = 2$
+
+Para no alterar
+la respuesta, se
+ubican en el
+origen (diseño
+deadbeat):
+
+$A_o(z) = z^2$
+
+Polinomio
+característico:
+
+$A_c(z) = A_m(z)A_o(z)$
+
+$A_c(z) = (z^2 - 1.9300z + 0.9324)z^2$
+
+$A_c(z) = z^4 - 1.9300z^3 + 0.9324z^2$
+
+---
+
+### 5. Bézout
+
+Teoría (Bézout
+polinomial):
+Igualando lazo
+cerrado con el
+deseado:
+
+$\tilde{A}(z)M'(z) + B(z)S(z) = A_c(z)$
+
+Existe solución
+única si ambos
+polinomios son
+coprimos (sin
+raíces comunes).
+
+Comprobación en
+el cero de la
+planta:
+
+$z = -0.75$
+
+$\tilde{A}(-0.75) = [(-0.75)^2 - 1.5(-0.75) + 0.6](-0.75 - 1)$
+
+$\tilde{A}(-0.75) = (0.5625 + 1.125 + 0.6)(-1.75)$
+
+$\tilde{A}(-0.75) = (2.2875)(-1.75)$
+
+$\tilde{A}(-0.75) = -4.0031 \neq 0$
+
+Son coprimos, la
+solución existe
+y es única.
+
+Primer producto:
+
+$\tilde{A}(z)M'(z) = (z^3 - 2.5z^2 + 2.1z - 0.6)(z + m_0)$
+
+$\tilde{A}(z)M'(z) = z^4 + (m_0 - 2.5)z^3 + (2.1 - 2.5m_0)z^2 + (2.1m_0 - 0.6)z - 0.6m_0$
+
+2º producto:
+
+$B(z)S(z) = (0.5z + 0.375)(s_2 z^2 + s_1 z + s_0)$
+
+$B(z)S(z) = 0.5s_2 z^3 + (0.5s_1 + 0.375s_2)z^2 + (0.5s_0 + 0.375s_1)z + 0.375s_0$
+
+Teoría (igualdad
+de polinomios):
+Dos polinomios
+coinciden si sus
+coeficientes en
+cada potencia
+son iguales.
+
+Potencia cúbica:
+
+$m_0 - 2.5 + 0.5s_2 = -1.9300$
+
+$m_0 + 0.5s_2 = 0.5700$
+
+Potencia
+cuadrática:
+
+$2.1 - 2.5m_0 + 0.375s_2 + 0.5s_1 = 0.9324$
+
+$-2.5m_0 + 0.375s_2 + 0.5s_1 = -1.1676$
+
+Potencia lineal:
+
+$2.1m_0 - 0.6 + 0.375s_1 + 0.5s_0 = 0$
+
+$2.1m_0 + 0.375s_1 + 0.5s_0 = 0.6$
+
+Término
+independiente:
+
+$-0.6m_0 + 0.375s_0 = 0$
+
+$0.375s_0 = 0.6m_0$
+
+Resolución por
+sustitución:
+
+De término
+independiente:
+
+$s_0 = \frac{0.6}{0.375}m_0$
+
+$s_0 = 1.6m_0$
+
+De la ecuación
+cúbica:
+
+$0.5s_2 = 0.5700 - m_0$
+
+$s_2 = 1.1400 - 2m_0$
+
+Sustituyendo en
+la lineal:
+
+$2.1m_0 + 0.375s_1 + 0.5(1.6m_0) = 0.6$
+
+$2.1m_0 + 0.8m_0 + 0.375s_1 = 0.6$
+
+$2.9m_0 + 0.375s_1 = 0.6$
+
+$s_1 = \frac{0.6 - 2.9m_0}{0.375}$
+
+$s_1 = \frac{8}{3}(0.6 - 2.9m_0)$
+
+$s_1 = 1.6 - \frac{23.2}{3}m_0$
+
+Sustituyendo en
+la cuadrática:
+
+$-2.5m_0 + 0.375(1.1400 - 2m_0) + 0.5\left(1.6 - \frac{23.2}{3}m_0\right) = -1.1676$
+
+$-2.5m_0 + 0.4275 - 0.75m_0 + 0.8 - \frac{11.6}{3}m_0 = -1.1676$
+
+$(-3.25 - \frac{11.6}{3})m_0 + 1.2275 = -1.1676$
+
+$-\frac{21.35}{3}m_0 = -1.1676 - 1.2275$
+
+$-\frac{21.35}{3}m_0 = -2.3951$
+
+$m_0 = \frac{3 \cdot 2.3951}{21.35}$
+
+$m_0 = \frac{7.1853}{21.35}$
+
+$m_0 \approx 0.33655$
+
+Coeficientes
+restantes:
+
+$s_0 = 1.6(0.336548)$
+
+$s_0 \approx 0.53848$
+
+$s_2 = 1.1400 - 2(0.336548)$
+
+$s_2 \approx 0.46690$
+
+$s_1 = 1.6 - \frac{23.2}{3}(0.336548)$
+
+$s_1 \approx -1.00264$
+
+Polinomio M(z):
+
+$M(z) = (z - 1)(z + 0.33655)$
+
+$M(z) = z^2 + 0.33655z - z - 0.33655$
+
+$M(z) = z^2 - 0.66345z - 0.33655$
+
+Polinomio S(z):
+
+$S(z) = 0.46690z^2 - 1.00264z + 0.53848$
+
+---
+
+### 6. Preajuste
+
+Teoría (cancelar
+observador en la
+referencia):
+Para que los
+polos auxiliares
+no afecten al
+seguimiento, se
+añade el
+factor:
+
+$P(z) = t_0 A_o(z)$
+
+$P(z) = t_0 z^2$
+
+Causalidad:
+
+$\deg(P) = 2 \le \deg(M) = 2$
+
+Lazo cerrado:
+
+$H(z) = \frac{B(z)t_0 A_o(z)}{A_m(z)A_o(z)}$
+
+$H(z) = \frac{t_0 B(z)}{A_m(z)}$
+
+Teoría (Teorema
+Valor Final):
+Para entrada
+escalón:
+
+$R(z) = \frac{z}{z - 1}$
+
+Si los polos
+están dentro del
+círculo unidad,
+la salida final
+es:
+
+$y_{\infty} = H(1)$
+
+Para error nulo:
+
+$H(1) = 1$
+
+$\frac{t_0 B(1)}{A_m(1)} = 1$
+
+$t_0 = \frac{A_m(1)}{B(1)}$
+
+Evaluación:
+
+$A_m(1) = 1 - 1.9300 + 0.9324$
+
+$A_m(1) = 0.0024$
+
+$B(1) = 0.5 + 0.375$
+
+$B(1) = 0.875$
+
+$t_0 = \frac{0.0024}{0.875}$
+
+$t_0 \approx 0.00274$
+
+Polinomio P(z):
+
+$P(z) = 0.00274z^2$
+
+Teoría (regla de
+consistencia en
+sistema tipo I):
+Al evaluar la
+diofántica en la
+unidad, el
+integrador se
+anula:
+
+$B(1)S(1) = A_m(1)A_o(1)$
+
+$S(1) = \frac{A_m(1)}{B(1)} = P(1)$
+
+Verificación:
+
+$S(1) = 0.46690 - 1.00264 + 0.53848$
+
+$S(1) = 0.00274$
+
+$P(1) = 0.00274$
+
+$S(1) = P(1)$
+
+Error estático
+nulo confirmado.
+
+Resultado a):
+
+$M(z) = z^2 - 0.66345z - 0.33655$
+
+$S(z) = 0.46690z^2 - 1.00264z + 0.53848$
+
+$P(z) = 0.00274z^2$
+
+---
+
+## Apartado b)
+
+Implementación
+en PC mediante
+tarjeta de
+adquisición:
+Ecuación y
+pseudocódigo.
+
+### 1. Ecuación
+
+Sustitución en
+ley de control:
+
+$(z^2 - 0.66345z - 0.33655)U(z) = 0.00274z^2 R(z) - (0.46690z^2 - 1.00264z + 0.53848)Y(z)$
+
+Dividiendo por
+potencia máxima
+para obtener
+retardos:
+
+$(1 - 0.66345z^{-1} - 0.33655z^{-2})U(z) = 0.00274R(z) - (0.46690 - 1.00264z^{-1} + 0.53848z^{-2})Y(z)$
+
+Teoría (retardo
+temporal en la
+Transformada Z):
+Multiplicar por
+z a la menos n
+equivale a n
+retardos:
+
+$\mathcal{Z}^{-1}\{z^{-n}X(z)\} = x[k - n]$
+
+Transformada
+inversa:
+
+$u[k] - 0.66345u[k-1] - 0.33655u[k-2] = 0.00274r[k] - 0.46690y[k] + 1.00264y[k-1] - 0.53848y[k-2]$
+
+Despeje de la
+acción actual:
+
+$u[k] = 0.66345u[k-1] + 0.33655u[k-2] + 0.00274r[k] - 0.46690y[k] + 1.00264y[k-1] - 0.53848y[k-2]$
+
+---
+
+### 2. Algoritmo
+
+Teoría (control
+digital real):
+Para ejecutar en
+PC con tarjeta
+de adquisición
+se aplican tres
+reglas:
+
+1. Muestreo:
+Un temporizador
+fija el periodo
+T = 0.1 s exacto
+para validar el
+modelo discreto.
+
+2. Mínima
+latencia:
+Se calcula y
+escribe salida
+al puerto antes
+de actualizar la
+memoria interna.
+
+3. Orden de los
+estados:
+Los retardos se
+actualizan del
+más antiguo al
+más reciente
+para evitar
+sobrescritura.
+
+Puertos:
+
+$P_{\mathrm{REF}}:\ \mathrm{referencia}$
+
+$P_{\mathrm{SAL}}:\ \mathrm{salida\ Y}$
+
+$P_{\mathrm{ACT}}:\ \mathrm{control\ U}$
+
+Pseudocódigo:
+
+```
+// Inicio
+T = 0.1
+u1 = 0.0
+u2 = 0.0
+y1 = 0.0
+y2 = 0.0
+
+config_timer(T)
+
+// Bucle en
+// tiempo real
+mientras(1):
+  wait_timer()
+
+  // 1. Lectura
+  r = in_port(
+        P_REF)
+  y = in_port(
+        P_SAL)
+
+  // 2. Control
+  u = 0.66345*u1
+    + 0.33655*u2
+    + 0.00274*r
+    - 0.46690*y
+    + 1.00264*y1
+    - 0.53848*y2
+
+  // 3. Salida
+  // Inmediata
+  out_port(
+    P_ACT, u)
+
+  // 4. Estados
+  u2 = u1
+  u1 = u
+  y2 = y1
+  y1 = y
+fin_mientras
+```
+
+---
+
+<a name="2"></a>
+
+## Problema 2
+
+**Enunciado:**
+
+2. (4p)
+Obtenga un
+controlador del
+tipo:
+
+$U(z) = \frac{P(z)}{M(z)}R(z) - \frac{S(z)}{M(z)}Y(z)$
+
+donde R es la
+referencia e
+Y la salida del
+sistema, para
+hacer que el
+sistema cuya
+función de
+transferencia en
+lazo abierto es:
+
+$G(z) = \frac{0.4(z + 0.75)}{z^2 - 1.6z + 0.65}$
+
+pase a tener una
+función de
+transferencia en
+lazo cerrado:
+
+$H(s) = \frac{0.55}{z^2 - 0.7z + 0.25}$
+
+y que haga que
+el sistema pase
+a ser de tipo I.
+
+Suponiendo que
+el resultado va
+a implementarse
+en un PC con
+una tarjeta de
+adquisición de
+datos, escriba
+el pseudocódigo
+necesario,
+utilizando
+funciones
+hipotéticas de
+lectura y
+escritura en
+puertos.
+
+---
+
+## Apartado a)
+
+Controlador RST
+y tipo I:
+Obtener M(z),
+S(z) y P(z).
+
+### 1. Planta
+
+Teoría (diseño
+polinomial RST):
+El denominador
+de la planta
+debe ser mónico.
+Aquí ya cumple
+esa condición.
+
+Polinomios de
+la planta:
+
+$G(z) = \frac{B(z)}{A(z)}$
+
+$B(z) = 0.4(z + 0.75) = 0.4z + 0.3$
+
+$A(z) = z^2 - 1.6z + 0.65$
+
+Teoría (tipo de
+sistema en
+discreto):
+El tipo coincide
+con el número de
+polos en z = 1
+en lazo abierto.
+
+Evaluamos en la
+unidad:
+
+$A(1) = 1^2 - 1.6(1) + 0.65$
+
+$A(1) = 1 - 1.6 + 0.65$
+
+$A(1) = 0.05 \neq 0$
+
+La planta carece
+de integrador
+(es de tipo 0).
+
+Polos de planta:
+
+$z_{1,2} = \frac{1.6 \pm \sqrt{(-1.6)^2 - 4(1)(0.65)}}{2}$
+
+$z_{1,2} = \frac{1.6 \pm \sqrt{2.56 - 2.60}}{2}$
+
+$z_{1,2} = \frac{1.6 \pm \sqrt{-0.04}}{2}$
+
+$z_{1,2} = 0.8 \pm j0.1$
+
+Módulo de polos:
+
+$|z_{1,2}| = \sqrt{0.8^2 + 0.1^2}$
+
+$|z_{1,2}| = \sqrt{0.64 + 0.01}$
+
+$|z_{1,2}| = \sqrt{0.65}$
+
+$|z_{1,2}| \approx 0.8062 < 1$
+
+La planta es
+estable.
+
+Cero de planta:
+
+$0.4(z + 0.75) = 0$
+
+$z = -0.75$
+
+---
+
+### 2. Modelo
+
+Nota sobre
+errata del
+enunciado:
+El enunciado
+escribe H(s),
+pero la función
+está dada en el
+dominio z.
+
+Modelo deseado:
+
+$H(z) = \frac{B_m(z)}{A_m(z)}$
+
+$H(z) = \frac{0.55}{z^2 - 0.7z + 0.25}$
+
+Polinomios del
+modelo deseado:
+
+$B_m(z) = 0.55$
+
+$A_m(z) = z^2 - 0.7z + 0.25$
+
+Polos deseados:
+
+$z_{m1,2} = \frac{0.7 \pm \sqrt{0.49 - 1}}{2}$
+
+$z_{m1,2} = 0.35 \pm j\frac{\sqrt{0.51}}{2}$
+
+Módulo deseado:
+
+$|z_{m1,2}| = \sqrt{0.35^2 + \frac{0.51}{4}}$
+
+$|z_{m1,2}| = \sqrt{0.1225 + 0.1275}$
+
+$|z_{m1,2}| = \sqrt{0.25} = 0.5 < 1$
+
+Son estables.
+
+Ganancia
+estática del
+modelo:
+
+$H(1) = \frac{0.55}{1^2 - 0.7(1) + 0.25}$
+
+$H(1) = \frac{0.55}{0.55} = 1$
+
+Teoría
+(compatibilidad
+grado relativo):
+Para que exista
+un controlador
+causal, el
+retardo puro del
+modelo debe ser
+mayor o igual al
+de la planta:
+
+$\deg(A_m) - \deg(B_m) \ge \deg(A) - \deg(B)$
+
+Comprobación:
+
+$2 - 0 \ge 2 - 1$
+
+$2 \ge 1$
+
+Es compatible.
+
+---
+
+### 3. Cero
+
+Teoría (criterio
+cancelación de
+ceros):
+Todo cero no
+cancelado de la
+planta aparece
+en el numerador
+de lazo cerrado.
+
+Como el modelo
+deseado no tiene
+el cero dado, es
+obligatorio
+cancelarlo.
+
+Verificamos
+estabilidad
+interna:
+
+$|-0.75| = 0.75 < 1$
+
+Al estar dentro
+del círculo
+unidad, el polo
+del controlador
+será estable.
+
+Factorización
+del numerador
+de la planta:
+
+$B(z) = B^+(z)B^-(z)$
+
+$B^+(z) = z + 0.75$
+
+$B^-(z) = 0.4$
+
+---
+
+### 4. Tipo I
+
+Ecuaciones del
+lazo de control:
+
+$M(z)U(z) = P(z)R(z) - S(z)Y(z)$
+
+$A(z)Y(z) = B(z)U(z)$
+
+Multiplicando
+la planta por el
+denominador del
+controlador:
+
+$A(z)M(z)Y(z) = B(z)M(z)U(z)$
+
+Sustituyendo la
+ley de control:
+
+$A(z)M(z)Y(z) = B(z)P(z)R(z) - B(z)S(z)Y(z)$
+
+Agrupando los
+términos de
+salida:
+
+$(A(z)M(z) + B(z)S(z))Y(z) = B(z)P(z)R(z)$
+
+Transferencia en
+lazo cerrado:
+
+$H(z) = \frac{Y(z)}{R(z)}$
+
+$H(z) = \frac{B(z)P(z)}{A(z)M(z) + B(z)S(z)}$
+
+Teoría (Modelo
+Interno - IMP):
+Para que el
+sistema pase a
+ser de tipo I
+(error nulo ante
+escalón), el
+controlador debe
+incorporar un
+integrador.
+
+Además debe
+incluir el cero
+a cancelar:
+
+$M(z) = (z - 1)B^+(z)M'(z)$
+
+$M(z) = (z - 1)(z + 0.75)M'(z)$
+
+Sustituyendo en
+el lazo cerrado:
+
+$H(z) = \frac{B^+(z)B^-(z)P(z)}{A(z)(z - 1)B^+(z)M'(z) + B^+(z)B^-(z)S(z)}$
+
+Simplificando el
+factor común
+cancelado:
+
+$H(z) = \frac{B^-(z)P(z)}{A(z)(z - 1)M'(z) + B^-(z)S(z)}$
+
+Planta aumentada
+con integrador:
+
+$\tilde{A}(z) = A(z)(z - 1)$
+
+Desarrollo
+algebraico:
+
+$\tilde{A}(z) = (z^2 - 1.6z + 0.65)(z - 1)$
+
+$\tilde{A}(z) = z^3 - z^2 - 1.6z^2 + 1.6z + 0.65z - 0.65$
+
+$\tilde{A}(z) = z^3 - 2.6z^2 + 2.25z - 0.65$
+
+---
+
+### 5. Grados
+
+Teoría (regla
+de causalidad):
+Para no requerir
+muestras del
+futuro:
+
+$\deg(M) \ge \deg(S)$
+
+$\deg(M) \ge \deg(P)$
+
+Teoría (grados
+mínimos):
+Para solución
+única en la
+diofántica:
+
+$\deg(\tilde{A}) = 3$
+
+$\deg(S) = \deg(\tilde{A}) - 1 = 2$
+
+Relación de
+grados en M:
+
+$\deg(M) = \deg(M') + 2$
+
+Por causalidad:
+
+$\deg(M') + 2 \ge 2$
+
+$\deg(M') \ge 0$
+
+Elegimos orden
+mínimo (mónico):
+
+$\deg(M') = 0$
+
+$M'(z) = 1$
+
+Polinomio M(z):
+
+$M(z) = (z - 1)(z + 0.75)(1)$
+
+$M(z) = z^2 + 0.75z - z - 0.75$
+
+$M(z) = z^2 - 0.25z - 0.75$
+
+Polinomio S(z)
+incógnita:
+
+$S(z) = s_2 z^2 + s_1 z + s_0$
+
+Grado total del
+denominador:
+
+$\deg(A_c) = \deg(\tilde{A}) + \deg(M')$
+
+$\deg(A_c) = 3 + 0 = 3$
+
+Teoría (polos de
+observador):
+Los polos
+sobrantes forman
+el observador:
+
+$\deg(A_o) = \deg(A_c) - \deg(A_m)$
+
+$\deg(A_o) = 3 - 2 = 1$
+
+Se elige diseño
+deadbeat (polo
+en el origen)
+para extinguir
+el transitorio
+en una muestra:
+
+$A_o(z) = z$
+
+Polinomio
+característico:
+
+$A_c(z) = A_m(z)A_o(z)$
+
+$A_c(z) = (z^2 - 0.7z + 0.25)z$
+
+$A_c(z) = z^3 - 0.7z^2 + 0.25z$
+
+---
+
+### 6. Bézout
+
+Teoría (Bézout
+polinomial):
+Igualamos el
+denominador real
+al deseado:
+
+$\tilde{A}(z)M'(z) + B^-(z)S(z) = A_c(z)$
+
+Como B^-(z)=0.4
+es constante,
+no comparte
+raíces con la
+planta aumentada
+y hay solución
+única.
+
+Sustituyendo:
+
+$(z^3 - 2.6z^2 + 2.25z - 0.65)(1) + 0.4(s_2 z^2 + s_1 z + s_0) = z^3 - 0.7z^2 + 0.25z$
+
+Agrupando por
+potencias en el
+lado izquierdo:
+
+$z^3 + (-2.6 + 0.4s_2)z^2 + (2.25 + 0.4s_1)z + (-0.65 + 0.4s_0) = z^3 - 0.7z^2 + 0.25z + 0$
+
+Teoría (igualdad
+de polinomios):
+Se igualan los
+coeficientes de
+igual grado.
+
+Grado 3:
+
+$1 = 1$
+
+Grado 2:
+
+$-2.6 + 0.4s_2 = -0.7$
+
+$0.4s_2 = -0.7 + 2.6$
+
+$0.4s_2 = 1.9$
+
+$s_2 = \frac{1.9}{0.4}$
+
+$s_2 = 4.75$
+
+Grado 1:
+
+$2.25 + 0.4s_1 = 0.25$
+
+$0.4s_1 = 0.25 - 2.25$
+
+$0.4s_1 = -2.0$
+
+$s_1 = \frac{-2.0}{0.4}$
+
+$s_1 = -5$
+
+Grado 0:
+
+$-0.65 + 0.4s_0 = 0$
+
+$0.4s_0 = 0.65$
+
+$s_0 = \frac{0.65}{0.4}$
+
+$s_0 = 1.625$
+
+Polinomio S(z):
+
+$S(z) = 4.75z^2 - 5z + 1.625$
+
+---
+
+### 7. Preajuste
+
+Teoría (cancelar
+observador):
+En lazo cerrado
+debe cumplirse:
+
+$\frac{B^-(z)P(z)}{A_m(z)A_o(z)} = \frac{B_m(z)}{A_m(z)}$
+
+Por tanto:
+
+$B^-(z)P(z) = B_m(z)A_o(z)$
+
+Sustituyendo los
+valores:
+
+$0.4P(z) = 0.55z$
+
+$P(z) = \frac{0.55}{0.4}z$
+
+$P(z) = 1.375z$
+
+Causalidad:
+
+$\deg(P) = 1 \le \deg(M) = 2$
+
+Es causal.
+
+---
+
+### 8. Lazo
+
+Comprobación de
+lazo cerrado:
+
+$B(z)P(z) = 0.4(z + 0.75)(1.375z)$
+
+$B(z)P(z) = 0.55z(z + 0.75)$
+
+Denominador:
+
+$A(z)M(z) + B(z)S(z) = (z + 0.75)A_c(z)$
+
+$A(z)M(z) + B(z)S(z) = z(z + 0.75)(z^2 - 0.7z + 0.25)$
+
+Cociente final:
+
+$H(z) = \frac{0.55z(z + 0.75)}{z(z + 0.75)(z^2 - 0.7z + 0.25)}$
+
+$H(z) = \frac{0.55}{z^2 - 0.7z + 0.25}$
+
+Coincide de
+forma exacta.
+
+Comprobación de
+sistema tipo I:
+
+$S(1) = 4.75 - 5 + 1.625$
+
+$S(1) = 1.375$
+
+$P(1) = 1.375(1)$
+
+$P(1) = 1.375$
+
+$S(1) = P(1)$
+
+Teoría (Teorema
+Valor Final):
+Ante un escalón:
+
+$R(z) = \frac{z}{z - 1}$
+
+Error estático:
+
+$e_{\infty} = 1 - H(1)$
+
+$e_{\infty} = 1 - 1 = 0$
+
+Sensibilidad a
+perturbaciones:
+
+$S_y(z) = \frac{A(z)(z - 1)}{A_c(z)}$
+
+$S_y(1) = 0$
+
+Rechazo exacto
+garantizado.
+
+Resultado a):
+
+$M(z) = z^2 - 0.25z - 0.75$
+
+$S(z) = 4.75z^2 - 5z + 1.625$
+
+$P(z) = 1.375z$
+
+---
+
+## Apartado b)
+
+Implementación
+en PC mediante
+tarjeta DAQ:
+Ecuación y
+pseudocódigo.
+
+### 1. Ecuación
+
+Ley de control:
+
+$M(z)U(z) = P(z)R(z) - S(z)Y(z)$
+
+Sustituyendo los
+polinomios:
+
+$(z^2 - 0.25z - 0.75)U(z) = 1.375zR(z) - (4.75z^2 - 5z + 1.625)Y(z)$
+
+Dividiendo por
+z al cuadrado:
+
+$(1 - 0.25z^{-1} - 0.75z^{-2})U(z) = 1.375z^{-1}R(z) - (4.75 - 5z^{-1} + 1.625z^{-2})Y(z)$
+
+Teoría (retardo
+temporal en la
+Transformada Z):
+
+$\mathcal{Z}^{-1}\{z^{-n}X(z)\} = x[k - n]$
+
+Transformada
+inversa:
+
+$u[k] - 0.25u[k-1] - 0.75u[k-2] = 1.375r[k-1] - 4.75y[k] + 5y[k-1] - 1.625y[k-2]$
+
+Despejando la
+acción actual:
+
+$u[k] = 0.25u[k-1] + 0.75u[k-2] + 1.375r[k-1] - 4.75y[k] + 5y[k-1] - 1.625y[k-2]$
+
+---
+
+### 2. Algoritmo
+
+Teoría (control
+digital real):
+
+1. Muestreo:
+Un reloj fija el
+periodo T para
+asegurar el
+modelo discreto.
+
+2. Mínima
+latencia:
+Tras leer se
+calcula y envía
+la acción antes
+de actualizar.
+
+3. Orden de los
+estados:
+Retardos se
+actualizan del
+más viejo al
+más reciente.
+
+Puertos DAQ:
+
+$P_{\mathrm{R}}:\ \mathrm{referencia}$
+
+$P_{\mathrm{Y}}:\ \mathrm{salida\ Y}$
+
+$P_{\mathrm{U}}:\ \mathrm{control\ U}$
+
+Pseudocódigo:
+
+```
+// Inicio
+u1 = 0.0
+u2 = 0.0
+y1 = 0.0
+y2 = 0.0
+r1 = 0.0
+
+config_timer(T)
+
+// Bucle en
+// tiempo real
+mientras(1):
+  wait_timer()
+
+  // 1. Lectura
+  r = in_port(
+        P_R)
+  y = in_port(
+        P_Y)
+
+  // 2. Control
+  u = 0.25*u1
+    + 0.75*u2
+    + 1.375*r1
+    - 4.75*y
+    + 5.0*y1
+    - 1.625*y2
+
+  // 3. Salida
+  // Inmediata
+  out_port(
+    P_U, u)
+
+  // 4. Estados
+  u2 = u1
+  u1 = u
+  y2 = y1
+  y1 = y
+  r1 = r
+fin_mientras
+```
+
+---
+
+<a name="3"></a>
+
+## Problema 3
+
+**Enunciado:**
+
+3. (3p)
+La dinámica de
+una planta
+muestreada con
+T=0.5 puede
+representarse
+como:
+
+$G(z) = \frac{0.65}{z^3 - 0.37z^2}$
+
+Se va a diseñar
+una estrategia
+de control
+discreta que
+siga la
+siguiente ley:
+
+$u(k) = a \cdot e(k) + b \cdot e(k - 1) + u(k - 1)$
+
+donde e(k) es la
+señal de error y
+a y b son
+coeficientes, de
+forma que sus
+polos dominantes
+en lazo cerrado
+tengan un factor
+de
+amortiguamiento
+de 0.6 y su
+frecuencia
+asociada:
+
+$(\omega)$
+
+sea de 1/20 la
+de muestreo:
+
+$(\omega_s)$
+.
+
+a) Realizarlo
+mediante un
+método analítico
+
+b) Realizarlo
+mediante el
+método del Lugar
+de las Raíces.
+
+c) Analizar su
+comportamiento
+con respecto al
+T. de Shannon.
+
+d) Clasifique
+el sistema en
+cuanto a su
+rechazo de
+perturbaciones y
+seguimiento de
+referencias
+
+---
+
+## Apartado a)
+
+Método
+analítico:
+Cálculo de
+a y b.
+
+### 1. Planta
+
+Función de la
+planta discreta:
+
+$G(z) = \frac{0.65}{z^3 - 0.37z^2}$
+
+Factorizamos el
+denominador:
+
+$G(z) = \frac{0.65}{z^2(z - 0.37)}$
+
+Polos en lazo
+abierto:
+
+Polo doble en el
+origen:
+
+$p_1 = p_2 = 0$
+
+Polo real en:
+
+$p_3 = 0.37$
+
+Como no posee
+polos en la
+unidad, la
+planta es de
+tipo 0.
+
+---
+
+### 2. Control
+
+Ecuación en
+diferencias de
+la ley dada:
+
+$u(k) - u(k - 1) = a e(k) + b e(k - 1)$
+
+Teoría
+(Transformada Z
+unilateral con
+condiciones
+iniciales nulas,
+propiedad del
+retardo):
+
+$\mathcal{Z}\{f(k - 1)\} = z^{-1}F(z)$
+
+Aplicamos la
+Transformada Z
+término a
+término:
+
+$(1 - z^{-1})U(z) = (a + b z^{-1})E(z)$
+
+Multiplicamos
+por z para
+potencias
+positivas:
+
+$(z - 1)U(z) = (a z + b)E(z)$
+
+Transferencia
+del controlador
+(PI discreto):
+
+$C(z) = \frac{U(z)}{E(z)} = \frac{a z + b}{z - 1}$
+
+Función en lazo
+abierto:
+
+$L(z) = C(z)G(z)$
+
+$L(z) = \frac{0.65(a z + b)}{z^2(z - 0.37)(z - 1)}$
+
+---
+
+### 3. Polos
+
+Datos de diseño:
+
+$T = 0.5\ \mathrm{s}$
+
+$\zeta = 0.6$
+
+Frecuencia de
+muestreo:
+
+$\omega_s = \frac{2\pi}{T} = \frac{2\pi}{0.5}$
+
+$\omega_s = 4\pi \approx 12.5664\ \mathrm{rad/s}$
+
+Criterio:
+Se toma la
+frecuencia
+asociada como la
+amortiguada (de
+oscilación
+discreta), igual
+que en los
+problemas 4 y 9:
+
+$\omega_d = \frac{\omega_s}{20} = \frac{4\pi}{20}$
+
+$\omega_d = \frac{\pi}{5} \approx 0.62832\ \mathrm{rad/s}$
+
+Factor radical:
+
+$\sqrt{1 - \zeta^2} = \sqrt{1 - 0.6^2}$
+
+$\sqrt{1 - \zeta^2} = \sqrt{0.64} = 0.8$
+
+Frecuencia
+natural no
+amortiguada:
+
+$\omega_n = \frac{\omega_d}{\sqrt{1 - \zeta^2}}$
+
+$\omega_n = \frac{\pi / 5}{0.8} = \frac{\pi}{4}$
+
+$\omega_n \approx 0.78540\ \mathrm{rad/s}$
+
+Atenuación en el
+plano continuo:
+
+$\sigma = \zeta\omega_n = 0.6 \cdot \frac{\pi}{4}$
+
+$\sigma = \frac{3\pi}{20} \approx 0.47124\ \mathrm{s}^{-1}$
+
+Teoría (mapeo
+exacto del plano
+s al plano z):
+
+$z = e^{sT}$
+
+$s_{1,2} = -\sigma \pm j\omega_d$
+
+En polares del
+plano z:
+
+$z_{1,2} = r e^{\pm j\theta}$
+
+Módulo del polo:
+
+$r = e^{-\sigma T}$
+
+$r = e^{-0.47124 \cdot 0.5}$
+
+$r = e^{-0.23562} \approx 0.79008$
+
+Cuadrado del
+módulo:
+
+$r^2 \approx 0.62423$
+
+Ángulo en el
+plano z:
+
+$\theta = \omega_d T = \frac{2\pi}{20}$
+
+$\theta = \frac{\pi}{10}\ \mathrm{rad} = 18^\circ$
+
+Funciones
+trigonométricas:
+
+$\cos(18^\circ) \approx 0.95106$
+
+$\sin(18^\circ) \approx 0.30902$
+
+Coordenadas
+cartesianas del
+polo deseado:
+
+$x_1 = r\cos(18^\circ)$
+
+$x_1 \approx 0.75141$
+
+$y_1 = r\sin(18^\circ)$
+
+$y_1 \approx 0.24415$
+
+Par complejo
+deseado:
+
+$z_{1,2} = 0.75141 \pm j\,0.24415$
+
+Polinomio de 2º
+orden asociado:
+
+$z^2 - 2r\cos(\theta)z + r^2 = 0$
+
+$z^2 - 1.50282z + 0.62423 = 0$
+
+---
+
+### 4. Ecuación
+
+Teoría (lazo
+cerrado con
+realimentación
+unitaria):
+Los polos en
+lazo cerrado son
+las raíces de la
+ecuación
+característica:
+
+$1 + L(z) = 0$
+
+Sustituimos:
+
+$1 + \frac{0.65(a z + b)}{z^2(z - 0.37)(z - 1)} = 0$
+
+Multiplicamos
+por el
+denominador:
+
+$z^2(z - 0.37)(z - 1) + 0.65(a z + b) = 0$
+
+Imponemos que el
+polo deseado sea
+raíz exacta:
+
+$z = z_1$
+
+$0.65(a z_1 + b) = -z_1^2(z_1 - 0.37)(z_1 - 1)$
+
+Despejamos:
+
+$a z_1 + b = W$
+
+$W = -\frac{z_1^2(z_1 - 0.37)(z_1 - 1)}{0.65}$
+
+---
+
+### 5. Cálculo
+
+Evaluamos cada
+factor complejo
+en z1:
+
+$z_1 = 0.75141 + j\,0.24415$
+
+Cuadrado:
+
+$z_1^2 = r^2(\cos 36^\circ + j\sin 36^\circ)$
+
+$z_1^2 = 0.50501 + j\,0.36691$
+
+Diferencia al
+polo 0.37:
+
+$z_1 - 0.37 = 0.38141 + j\,0.24415$
+
+Diferencia al
+integrador:
+
+$z_1 - 1 = -0.24859 + j\,0.24415$
+
+Producto de los
+tres factores:
+
+$z_1^2(z_1 - 0.37)(z_1 - 1) = -0.08988 - j\,0.04028$
+
+Dividimos por
+-0.65 para
+obtener W:
+
+$W = \frac{0.08988 + j\,0.04028}{0.65}$
+
+$W = 0.13828 + j\,0.06197$
+
+Desarrollamos el
+lado izquierdo
+con a y b
+reales:
+
+$a z_1 + b = (a x_1 + b) + j(a y_1)$
+
+Por igualdad de
+números
+complejos se
+separan parte
+imaginaria y
+parte real:
+
+Parte imagin.:
+
+$a y_1 = 0.06197$
+
+$a(0.24415) = 0.06197$
+
+$a = \frac{0.06197}{0.24415}$
+
+$a \approx 0.25384$
+
+Parte real:
+
+$a x_1 + b = 0.13828$
+
+$b = 0.13828 - (0.25384)(0.75141)$
+
+$b = 0.13828 - 0.19074$
+
+$b \approx -0.05245$
+
+Controlador
+resultante:
+
+$C(z) = \frac{0.25384z - 0.05245}{z - 1}$
+
+---
+
+### 6. Lazo
+
+Teoría
+(estabilidad y
+dominancia):
+Comprobamos
+todos los polos
+en lazo cerrado
+para verificar
+BIBO estabilidad
+y que el par
+diseñado sea
+realmente
+dominante.
+
+Ecuación
+característica
+expandida:
+
+$z^4 - 1.37z^3 + 0.37z^2 + 0.65a z + 0.65b = 0$
+
+Términos del
+controlador:
+
+$0.65a \approx 0.16499$
+
+$0.65b \approx -0.03409$
+
+Polinomio total
+(orden 4):
+
+$z^4 - 1.37z^3 + 0.37z^2 + 0.16499z - 0.03409 = 0$
+
+Raíces en lazo
+cerrado:
+
+$z_{1,2} = 0.75141 \pm j\,0.24415$
+
+$|z_{1,2}| = 0.79008 < 1$
+
+$z_3 = -0.30937$
+
+$|z_3| = 0.30937 < 1$
+
+$z_4 = 0.17654$
+
+$|z_4| = 0.17654 < 1$
+
+Todos están
+dentro del
+círculo unidad:
+el sistema es
+BIBO estable.
+
+Comprobación de
+dominancia por
+atenuación:
+
+$\sigma_k = -\frac{\ln|z_k|}{T}$
+
+Par complejo:
+
+$\sigma_{1,2} = 0.4712\ \mathrm{s}^{-1}$
+
+Polo z3:
+
+$\sigma_3 = -\frac{\ln(0.30937)}{0.5} = 2.3464\ \mathrm{s}^{-1}$
+
+$\frac{\sigma_3}{\sigma_{1,2}} = 4.98 \approx 5$
+
+Polo z4:
+
+$\sigma_4 = -\frac{\ln(0.17654)}{0.5} = 3.4684\ \mathrm{s}^{-1}$
+
+$\frac{\sigma_4}{\sigma_{1,2}} = 7.36 > 5$
+
+Los polos extra
+decaen 5 y 7.4
+veces más rápido
+que z1,2: se
+confirma la
+dominancia.
+
+Nota de
+enunciado:
+Si se tomase la
+otra convención
+(frecuencia
+natural igual a
+la veinteava
+parte):
+
+$\omega_n = \frac{\omega_s}{20}$
+
+resultarían:
+
+$z_{1,2} = 0.80218 \pm j\,0.20597$
+
+$a \approx 0.0990,\ b \approx 0.0634$
+
+Resultado a):
+
+$a \approx 0.25384$
+
+$b \approx -0.05245$
+
+---
+
+## Apartado b)
+
+Lugar de Raíces:
+Fase y módulo.
+
+### 1. Forma LdR
+
+Reescribimos el
+lazo abierto en
+forma estándar
+de Evans:
+
+$L(z) = \frac{0.65(a z + b)}{z^2(z - 0.37)(z - 1)}$
+
+Factorizamos el
+coeficiente de z
+en el numerador:
+
+$L(z) = \frac{K(z - z_0)}{z^2(z - 0.37)(z - 1)}$
+
+Identificación
+de parámetros:
+
+$K = 0.65a$
+
+$z_0 = -\frac{b}{a}$
+
+Nota: para
+ganancia real
+positiva (K > 0)
+se aplica el LdR
+directo.
+
+---
+
+### 2. Fase
+
+Teoría
+(condición de
+argumento del
+LdR directo):
+
+$\sum \angle(z_1 - z_i) - \sum \angle(z_1 - p_i) = \pm 180^\circ(2k + 1)$
+
+Para un cero y
+cuatro polos:
+
+$\phi_z - (2\phi_{p0} + \phi_{p0.37} + \phi_{p1}) = -180^\circ$
+
+Ángulos desde
+cada polo hacia:
+
+$z_1 = 0.75141 + j\,0.24415$
+
+Polo doble en el
+origen:
+
+$\phi_{p0} = \theta = 18.00^\circ$
+
+$2\phi_{p0} = 36.00^\circ$
+
+Polo en 0.37:
+
+$z_1 - 0.37 = 0.38141 + j\,0.24415$
+
+$\phi_{p0.37} = \arctan\left(\frac{0.24415}{0.38141}\right)$
+
+$\phi_{p0.37} = 32.62^\circ$
+
+Polo en 1
+(2º cuadrante):
+
+$z_1 - 1 = -0.24859 + j\,0.24415$
+
+$\phi_{p1} = 180^\circ - \arctan\left(\frac{0.24415}{0.24859}\right)$
+
+$\phi_{p1} = 180^\circ - 44.48^\circ$
+
+$\phi_{p1} = 135.52^\circ$
+
+Suma total de
+polos:
+
+$\sum \phi_p = 36.00^\circ + 32.62^\circ + 135.52^\circ$
+
+$\sum \phi_p = 204.14^\circ$
+
+Ángulo exigido
+al cero z0:
+
+$\phi_z = 204.14^\circ - 180^\circ$
+
+$\phi_z = 24.14^\circ$
+
+---
+
+### 3. Cero z0
+
+Por geometría
+del plano
+complejo:
+
+$\tan(\phi_z) = \frac{y_1}{x_1 - z_0}$
+
+Despejamos z0:
+
+$z_0 = x_1 - \frac{y_1}{\tan(\phi_z)}$
+
+Evaluamos:
+
+$\tan(24.14^\circ) \approx 0.44816$
+
+$\frac{0.24415}{0.44816} \approx 0.54477$
+
+$z_0 = 0.75141 - 0.54477$
+
+$z_0 \approx 0.20664$
+
+---
+
+### 4. Módulo
+
+Teoría
+(condición de
+módulo del LdR):
+
+$|L(z_1)| = 1$
+
+Despejamos la
+ganancia K:
+
+$K = \frac{|z_1|^2|z_1 - 0.37||z_1 - 1|}{|z_1 - z_0|}$
+
+Cálculo de cada
+distancia:
+
+$|z_1|^2 = r^2 = 0.62423$
+
+$|z_1 - 0.37| = \sqrt{0.38141^2 + 0.24415^2}$
+
+$|z_1 - 0.37| \approx 0.45286$
+
+$|z_1 - 1| = \sqrt{(-0.24859)^2 + 0.24415^2}$
+
+$|z_1 - 1| \approx 0.34843$
+
+$|z_1 - z_0| = \sqrt{0.54477^2 + 0.24415^2}$
+
+$|z_1 - z_0| \approx 0.59698$
+
+Numerador:
+
+$0.62423 \cdot 0.45286 \cdot 0.34843 \approx 0.09850$
+
+Ganancia total:
+
+$K = \frac{0.09850}{0.59698} \approx 0.16499$
+
+---
+
+### 5. Cálculo
+
+Recuperamos a y
+b a partir de K
+y z0:
+
+$a = \frac{K}{0.65} = \frac{0.16499}{0.65}$
+
+$a \approx 0.25384$
+
+$b = -z_0 a = -(0.20664)(0.25384)$
+
+$b \approx -0.05245$
+
+Resultado b):
+
+$a \approx 0.25384$
+
+$b \approx -0.05245$
+
+Coincidencia
+exacta con el
+apartado a).
+
+---
+
+## Apartado c)
+
+T. de Shannon:
+Análisis y
+fidelidad.
+
+### 1. Criterio
+
+Teoría (Teorema
+de muestreo de
+Nyquist-
+Shannon):
+Para reconstruir
+una señal sin
+solapamiento
+espectral
+(aliasing) debe
+cumplirse:
+
+$\omega_s > 2\omega_{\max}$
+
+---
+
+### 2. Pulsación
+
+Periodo:
+
+$T = 0.5\ \mathrm{s}$
+
+Frecuencia de
+muestreo:
+
+$\omega_s = \frac{2\pi}{0.5} = 4\pi\ \mathrm{rad/s}$
+
+$\omega_s \approx 12.5664\ \mathrm{rad/s}$
+
+Frecuencia de
+Nyquist:
+
+$\omega_N = \frac{\omega_s}{2} = 2\pi\ \mathrm{rad/s}$
+
+$\omega_N \approx 6.2832\ \mathrm{rad/s}$
+
+Frecuencia de
+oscilación
+amortiguada:
+
+$\omega_d = \frac{\omega_s}{20} = \frac{\pi}{5}\ \mathrm{rad/s}$
+
+$\omega_d \approx 0.6283\ \mathrm{rad/s}$
+
+Relación con la
+frecuencia de
+muestreo:
+
+$\frac{\omega_s}{\omega_d} = 20 > 2$
+
+Relación con la
+frecuencia
+natural:
+
+$\frac{\omega_s}{\omega_n} = \frac{4\pi}{\pi / 4} = 16 > 2$
+
+---
+
+### 3. Fidelidad
+
+Muestras por
+ciclo de
+oscilación:
+
+$N = \frac{2\pi}{\omega_d T} = 20$
+
+En control
+digital se
+recomienda un
+margen práctico:
+
+$\omega_s \ge (10 \sim 20)\omega_n$
+
+Aquí se cumple
+tanto en
+oscilación (20
+muestras/ciclo)
+como en
+frecuencia
+natural (factor
+16), con un
+factor 10 sobre
+el mínimo de
+Nyquist.
+
+---
+
+### 4. Resumen
+
+No hay aliasing.
+El diseño cumple
+con holgura el
+T. de Shannon y
+reproduce bien
+el transitorio
+de la respuesta.
+
+---
+
+## Apartado d)
+
+Rechazo y
+seguimiento:
+Clasificación.
+
+### 1. Tipo
+
+Lazo abierto:
+
+$L(z) = C(z)G(z)$
+
+$L(z) = \frac{0.65(a z + b)}{z^2(z - 0.37)(z - 1)}$
+
+El controlador
+aporta un polo
+en la unidad
+(acción
+integral) sin
+cancelación,
+pues:
+
+$a + b = 0.25384 - 0.05245 = 0.20138 \neq 0$
+
+Por tanto, el
+sistema en lazo
+abierto es de:
+
+$\mathrm{Tipo\ I}$
+
+Además, por el
+apartado a), el
+lazo cerrado es
+BIBO estable, lo
+que legitima el
+Teorema del
+Valor Final.
+
+---
+
+### 2. Error
+
+Teoría (Teorema
+del Valor Final
+para el error):
+
+$e_{\infty} = \lim_{z \to 1}(z - 1)\frac{R(z)}{1 + L(z)}$
+
+Ante escalón
+unitario:
+
+$R(z) = \frac{z}{z - 1}$
+
+$K_p = \lim_{z \to 1} L(z) = \infty$
+
+$e_p(\infty) = \frac{1}{1 + K_p} = 0$
+
+Error nulo ante
+escalón.
+
+Ante rampa
+unitaria
+muestreada:
+
+$R(z) = \frac{T z}{(z - 1)^2}$
+
+$K_v = \frac{1}{T}\lim_{z \to 1}(z - 1)L(z)$
+
+$K_v = \frac{1}{0.5} \cdot \frac{0.65(0.20138)}{1 - 0.37}$
+
+$K_v = 2 \cdot \frac{0.13090}{0.63} \approx 0.41555\ \mathrm{s}^{-1}$
+
+$e_v(\infty) = \frac{1}{K_v} \approx 2.4064$
+
+(Si la rampa es
+en muestras k:
+
+$e_v(\infty) = \frac{1}{0.20778} \approx 4.8129$
+)
+
+Error finito y
+constante.
+
+Ante parábola:
+
+$K_a = 0$
+
+$e_a(\infty) = \infty$
+
+No sigue
+parábolas.
+
+---
+
+### 3. Rechazo
+
+Teoría
+(Principio del
+Modelo Interno):
+El polo en z = 1
+anula la
+ganancia en
+continua de las
+funciones de
+sensibilidad.
+
+Perturbación
+escalón en la
+entrada de la
+planta:
+
+$D(z) = \frac{z}{z - 1}$
+
+$y_d(\infty) = \lim_{z \to 1}\frac{z G(z)}{1 + C(z)G(z)}$
+
+Como G(1) es
+finita y C(1)
+tiende a
+infinito:
+
+$G(1) = \frac{0.65}{1 - 0.37} \approx 1.0317$
+
+$y_d(\infty) = 0$
+
+Rechazo total.
+
+Perturbación
+escalón en la
+salida:
+
+$S(z) = \frac{1}{1 + L(z)}$
+
+$y_d(\infty) = \lim_{z \to 1}\frac{z}{1 + L(z)} = 0$
+
+Rechazo total.
+
+(Ante rampa de
+perturbación no
+hay rechazo
+total; queda
+error finito o
+constante según
+su entrada.)
+
+---
+
+### 4. Balance
+
+Clasificación:
+Sistema Tipo I.
+
+Seguimiento:
+
+- Escalón: nulo.
+- Rampa: finito.
+- Parábola: no.
+
+Perturbaciones:
+Rechazo total
+ante escalón en
+entrada o salida
+de la planta.
+
+---
+
+<a name="4"></a>
+
+## Problema 4
+
+**Enunciado:**
+
+4. (4p)
+Un proceso
+muestreado cada
+segundo tiene
+como función de
+transferencia en
+lazo abierto la
+siguiente:
+
+$G(z) = \frac{0.5}{z - 0.35} z^{-2}$
+
+Utilizando el
+lugar de las
+raíces, diseñar
+un controlador
+con función de
+transferencia:
+
+$C(z) = K \frac{z - a}{z - b}$
+
+de forma que
+siga
+referencias,
+rechace
+perturbaciones y
+además los polos
+dominantes en
+lazo cerrado
+tengan un factor
+de
+amortiguamiento
+de 0.6 y su
+frecuencia
+asociada sea una
+décima parte de
+la de muestreo.
+
+¿Qué tiempo de
+asentamiento
+tiene el
+sistema en lazo
+cerrado con este
+controlador?
+
+¿Cuáles son los
+polos en lazo
+cerrado del
+sistema?
+
+¿Cómo hubiera
+planteado la
+resolución del
+problema de
+forma analítica
+en vez de
+gráfica?
+
+---
+
+## Apartado a)
+
+Diseño por LdR:
+Controlador
+C(z).
+
+### 1. Planta
+
+Expresión en
+potencias
+positivas:
+
+$G(z) = \frac{0.5}{z^2(z - 0.35)}$
+
+Polos en lazo
+abierto:
+
+Polo doble:
+
+$p_1 = p_2 = 0$
+
+Polo real:
+
+$p_3 = 0.35$
+
+Tipo de planta:
+
+$G(1) = \frac{0.5}{1 - 0.35} = 0.7692$
+
+No tiene polos
+en z = 1; es de
+tipo cero.
+
+---
+
+### 2. Polo b
+
+Teoría (Modelo
+Interno e IMP):
+Para error nulo
+ante escalón de
+referencia y
+rechazo total de
+perturbación
+escalón, el lazo
+ha de ser
+tipo I.
+
+El controlador
+debe aportar un
+integrador con
+polo en z = 1:
+
+$b = 1$
+
+Controlador PI:
+
+$C(z) = K \frac{z - a}{z - 1}$
+
+Verificación:
+
+Referencia
+escalón:
+
+$R(z) = \frac{z}{z - 1}$
+
+$e_{ss} = \lim_{z \to 1} \frac{z}{1 + C(z)G(z)}$
+
+Como C(1) es
+infinito:
+
+$e_{ss} = 0$
+
+Perturbación en
+la entrada:
+
+$y_{ss} = \lim_{z \to 1} \frac{z G(z)}{1 + C(z)G(z)} = 0$
+
+Perturbación en
+la salida:
+
+$y_{ss} = \lim_{z \to 1} \frac{z}{1 + C(z)G(z)} = 0$
+
+---
+
+### 3. Polo zd
+
+Teoría (mapeo
+continuo a
+discreto):
+
+$z = e^{sT}$
+
+$s = -\sigma \pm j\omega_d$
+
+$r = e^{-\sigma T}$
+
+$\theta = \omega_d T$
+
+Datos dados:
+
+$T = 1\ \mathrm{s}$
+
+$\zeta = 0.6$
+
+Frecuencia de
+muestreo:
+
+$\omega_s = \frac{2\pi}{T} = 2\pi\ \mathrm{rad/s}$
+
+$\omega_s \approx 6.2832\ \mathrm{rad/s}$
+
+Frecuencia
+asociada:
+
+$\omega_d = \frac{\omega_s}{10} = \frac{\pi}{5}\ \mathrm{rad/s}$
+
+$\omega_d \approx 0.6283\ \mathrm{rad/s}$
+
+Factor radical:
+
+$\sqrt{1 - \zeta^2} = \sqrt{1 - 0.36} = 0.8$
+
+Pulsación
+natural:
+
+$\omega_n = \frac{\omega_d}{0.8} = \frac{\pi}{4}$
+
+$\omega_n \approx 0.7854\ \mathrm{rad/s}$
+
+Atenuación:
+
+$\sigma = \zeta \omega_n = 0.6 \cdot \frac{\pi}{4}$
+
+$\sigma = \frac{3\pi}{20} \approx 0.4712\ \mathrm{s}^{-1}$
+
+Ángulo en z:
+
+$\theta = \omega_d T = \frac{\pi}{5} \cdot 1 = 36^\circ$
+
+Módulo en z:
+
+$r = e^{-\sigma T} = e^{-0.47124}$
+
+$r \approx 0.62423$
+
+Coordenadas
+cartesianas:
+
+$x_d = r \cos(36^\circ)$
+
+$x_d = 0.62423 \cdot 0.80902 \approx 0.5050$
+
+$y_d = r \sin(36^\circ)$
+
+$y_d = 0.62423 \cdot 0.58779 \approx 0.3669$
+
+Polo deseado:
+
+$z_d = 0.5050 + j 0.3669$
+
+---
+
+### 4. Cero a
+
+Lazo abierto:
+
+$L(z) = K \frac{0.5(z - a)}{z^2(z - 0.35)(z - 1)}$
+
+Condición de
+fase del LdR:
+
+$\phi_z - \sum \phi_p = -180^\circ$
+
+Ángulos de los
+polos hacia zd:
+
+Polo doble
+en z = 0:
+
+$\phi_{p0} = \arctan\left(\frac{0.3669}{0.5050}\right) = 36^\circ$
+
+$2\phi_{p0} = 72.00^\circ$
+
+Polo z = 0.35:
+
+$z_d - 0.35 = 0.1550 + j 0.3669$
+
+$\phi_{p0.35} = \arctan\left(\frac{0.3669}{0.1550}\right) = 67.10^\circ$
+
+Polo z = 1:
+
+$z_d - 1 = -0.4950 + j 0.3669$
+
+$\phi_{p1} = 180^\circ - \arctan\left(\frac{0.3669}{0.4950}\right)$
+
+$\phi_{p1} = 180^\circ - 36.55^\circ = 143.45^\circ$
+
+Suma de polos:
+
+$\sum \phi_p = 72^\circ + 67.10^\circ + 143.45^\circ$
+
+$\sum \phi_p = 282.55^\circ$
+
+Ángulo del cero:
+
+$\phi_z = 282.55^\circ - 180^\circ$
+
+$\phi_z = 102.55^\circ$
+
+Posición del
+cero a:
+
+$\tan(102.55^\circ) = \frac{y_d}{x_d - a}$
+
+$\tan(102.55^\circ) \approx -4.4924$
+
+$x_d - a = \frac{0.3669}{-4.4924} \approx -0.0817$
+
+$a = 0.5050 - (-0.0817)$
+
+$a \approx 0.5867$
+
+---
+
+### 5. Ganancia
+
+Condición de
+módulo del LdR:
+
+$|L(z_d)| = 1$
+
+$K = \frac{|z_d|^2 |z_d - 0.35| |z_d - 1|}{0.5 |z_d - a|}$
+
+Distancias:
+
+$|z_d|^2 = 0.62423^2 = 0.38966$
+
+$|z_d - 0.35| = \sqrt{0.1550^2 + 0.3669^2}$
+
+$|z_d - 0.35| \approx 0.39831$
+
+$|z_d - 1| = \sqrt{(-0.4950)^2 + 0.3669^2}$
+
+$|z_d - 1| \approx 0.61615$
+
+$|z_d - a| = \sqrt{(-0.0817)^2 + 0.3669^2}$
+
+$|z_d - a| \approx 0.37589$
+
+Cálculo de K:
+
+$K = \frac{0.38966 \cdot 0.39831 \cdot 0.61615}{0.5 \cdot 0.37589}$
+
+$K = \frac{0.09563}{0.18795} \approx 0.5088$
+
+Controlador:
+
+$C(z) = 0.5088 \frac{z - 0.5867}{z - 1}$
+
+En diferencias:
+
+$u(k) = u(k-1) + 0.5088e(k) - 0.2985e(k-1)$
+
+Trazado LdR:
+Tramos en el eje
+real:
+
+$[0.5867,\ 1]$
+
+$[0,\ 0.35]$
+
+$(-\infty,\ 0]$
+
+Asíntotas (3):
+
+$60^\circ,\ 180^\circ,\ 300^\circ$
+
+Centroide:
+
+$\sigma_a = \frac{0 + 0 + 0.35 + 1 - 0.5867}{4 - 1}$
+
+$\sigma_a \approx 0.2544$
+
+Nota alternativa
+(si se toma la
+frecuencia como
+la natural):
+
+$\omega_n = \frac{\omega_s}{10}$
+
+$a \approx 0.4856,\ K \approx 0.5779$
+
+---
+
+## Apartado b)
+
+Polos en lazo
+cerrado.
+
+### 1. Ecuación
+
+Ecuación
+característica:
+
+$1 + C(z)G(z) = 0$
+
+$z^2(z - 0.35)(z - 1) + 0.5 K(z - a) = 0$
+
+$(z - 0.35)(z - 1) = z^2 - 1.35z + 0.35$
+
+$z^2(z^2 - 1.35z + 0.35) = z^4 - 1.35z^3 + 0.35z^2$
+
+Término de C(z):
+
+$0.5 K = 0.5(0.5088) \approx 0.2544$
+
+$-0.5 K a = -0.2544(0.5867) \approx -0.1493$
+
+Polinomio total:
+
+$P(z) = z^4 - 1.35z^3 + 0.35z^2 + 0.2544z - 0.1493 = 0$
+
+---
+
+### 2. Factor Q
+
+Factor de los
+polos zd y zd*:
+
+$Q(z) = (z - z_d)(z - z_d^*)$
+
+$Q(z) = z^2 - 2 x_d z + r^2$
+
+$Q(z) = z^2 - 1.0100z + 0.3897$
+
+Factorizamos:
+
+$P(z) = Q(z)(z^2 + \alpha z + \beta)$
+
+Potencia 3:
+
+$\alpha - 1.0100 = -1.35$
+
+$\alpha = -1.35 + 1.0100$
+
+$\alpha = -0.3400$
+
+Potencia 2:
+
+$\beta - 1.0100 \alpha + 0.3897 = 0.35$
+
+$\beta - 1.0100(-0.3400) + 0.3897 = 0.35$
+
+$\beta + 0.3434 + 0.3897 = 0.35$
+
+$\beta = 0.35 - 0.7331$
+
+$\beta \approx -0.3831$
+
+Ecuación de los
+otros dos polos:
+
+$z^2 - 0.3400z - 0.3831 = 0$
+
+---
+
+### 3. Raíces
+
+Fórmula general:
+
+$z_{3,4} = \frac{0.3400 \pm \sqrt{0.3400^2 - 4(-0.3831)}}{2}$
+
+$z_{3,4} = \frac{0.3400 \pm \sqrt{0.1156 + 1.5324}}{2}$
+
+$z_{3,4} = \frac{0.3400 \pm \sqrt{1.6480}}{2}$
+
+$z_{3,4} = \frac{0.3400 \pm 1.2837}{2}$
+
+Raíces reales:
+
+$z_3 = \frac{0.3400 + 1.2837}{2} \approx 0.8119$
+
+$z_4 = \frac{0.3400 - 1.2837}{2} \approx -0.4719$
+
+Listado de polos
+en lazo cerrado:
+
+$z_{1,2} = 0.5050 \pm j 0.3669$
+
+$z_3 = 0.8119$
+
+$z_4 = -0.4719$
+
+---
+
+### 4. Análisis
+
+Estabilidad:
+
+$|z_{1,2}| = 0.6242 < 1$
+
+$|z_3| = 0.8119 < 1$
+
+$|z_4| = 0.4719 < 1$
+
+Todos están en
+el círculo
+unidad. El lazo
+es BIBO estable.
+
+Dominancia:
+
+$|z_3| = 0.8119$
+
+$|z_{1,2}| = 0.6242$
+
+Como el módulo
+|z3| > |z1,2|,
+el polo real z3
+está más cerca
+del círculo
+unidad.
+
+Por tanto, los
+polos complejos
+no dominan; el
+polo z3 domina
+el transitorio.
+
+---
+
+## Apartado c)
+
+Tiempo de
+asentamiento.
+
+### 1. Criterio
+
+Envolvente
+exponencial:
+
+$r^k = e^{-\sigma k T}$
+
+Atenuación:
+
+$\sigma = -\frac{\ln(|z|)}{T}$
+
+Criterio del 2%:
+
+$t_s(2\%) \approx \frac{4}{\sigma}$
+
+Criterio del 5%:
+
+$t_s(5\%) \approx \frac{3}{\sigma}$
+
+---
+
+### 2. Nominal
+
+Si dominasen
+los polos z1,2:
+
+$\sigma_{1,2} = 0.4712\ \mathrm{s}^{-1}$
+
+Criterio del 2%:
+
+$t_{s,\mathrm{nom}}(2\%) = \frac{4}{0.4712} \approx 8.49\ \mathrm{s}$
+
+Criterio del 5%:
+
+$t_{s,\mathrm{nom}}(5\%) = \frac{3}{0.4712} \approx 6.37\ \mathrm{s}$
+
+---
+
+### 3. Real
+
+Como domina el
+polo real z3:
+
+$z_3 = 0.8119$
+
+$\sigma_3 = -\frac{\ln(0.8119)}{1}$
+
+$\sigma_3 \approx 0.2084\ \mathrm{s}^{-1}$
+
+Constante tau:
+
+$\tau_3 = \frac{1}{0.2084} \approx 4.80\ \mathrm{s}$
+
+Asentamiento
+real:
+
+Criterio del 2%:
+
+$t_s(2\%) \approx \frac{4}{0.2084} \approx 19.19\ \mathrm{s}$
+
+Criterio del 5%:
+
+$t_s(5\%) \approx \frac{3}{0.2084} \approx 14.39\ \mathrm{s}$
+
+Nota: el cero en
+z = 0.5867
+reduce algo el
+residuo de z3,
+pero el tiempo
+sigue siendo
+cercano a 19 s.
+
+Simulación del
+escalón completo
+(sin sobrepaso):
+
+$t_{s,\mathrm{sim}}(2\%) = 19\ \mathrm{s}$
+
+$t_{s,\mathrm{sim}}(5\%) = 15\ \mathrm{s}$
+
+---
+
+## Apartado d)
+
+Resolución
+analítica.
+
+### 1. Bézout
+
+Igualación de
+polinomios:
+
+$P(z) = z^4 - 1.35z^3 + 0.35z^2 + 0.5 K z - 0.5 K a$
+
+Polinomio
+deseado con par
+complejo y
+factor auxiliar:
+
+$P_d(z) = (z^2 - 1.0100z + 0.3897)(z^2 + \alpha z + \beta)$
+
+Sistema lineal:
+
+$\alpha - 1.0100 = -1.35$
+
+$\alpha = -0.3400$
+
+$\beta - 1.0100\alpha + 0.3897 = 0.35$
+
+$\beta = -0.3831$
+
+$0.5 K = -1.0100\beta + 0.3897\alpha$
+
+$0.5 K = 0.3869 - 0.1325$
+
+$0.5 K = 0.2544$
+
+$K \approx 0.5088$
+
+$-0.5 K a = 0.3897 \beta$
+
+$-0.2544 a = -0.1493$
+
+$a = \frac{0.1493}{0.2544} \approx 0.5867$
+
+---
+
+### 2. Directo
+
+Condición en zd:
+
+$1 + C(z_d)G(z_d) = 0$
+
+$K(z_d - a) = -\frac{z_d^2(z_d - 0.35)(z_d - 1)}{0.5}$
+
+Evaluando el
+segundo miembro:
+
+$W = -0.0416 + j 0.1867$
+
+Parte
+imaginaria:
+
+$K \cdot y_d = \mathrm{Im}(W)$
+
+$0.3669 K = 0.1867$
+
+$K = \frac{0.1867}{0.3669} \approx 0.5088$
+
+Parte real:
+
+$K x_d - K a = \mathrm{Re}(W)$
+
+$0.5088(0.5050) - 0.5088 a = -0.0416$
+
+$0.2570 - 0.5088 a = -0.0416$
+
+$0.5088 a = 0.2570 + 0.0416$
+
+$0.5088 a = 0.2986$
+
+$a = \frac{0.2986}{0.5088} \approx 0.5867$
+
+Ambos métodos
+analíticos dan
+los mismos
+valores que el
+Lugar de Raíces.
+
+---
+
+<a name="5"></a>
+
+## Problema 5
+
+**Enunciado:**
+
+5. (4p)
+Dado el
+siguiente
+sistema
+discreto, con
+T = 0.2,
+
+$\frac{K(z + 1.2)}{(z - 0.6)(z - 0.9)}$
+
+Se pide:
+
+a) Esbozar el
+lugar de las
+raíces
+
+b)
+~~Obtener la~~
+~~transformada~~
+~~W del~~
+~~sistema~~
+~~anterior.~~
+~~¿Qué~~
+~~característ.~~
+~~y utilidad~~
+~~tiene ésta?~~
+~~¿cuál es la~~
+~~relación~~
+~~entre los~~
+~~tres planos,~~
+~~S, Z y W?~~
+
+c)
+~~Obtener los~~
+~~márgenes de~~
+~~fase y de~~
+~~ganancia,~~
+~~cuando la~~
+~~ganancia~~
+~~K = 0.1.~~
+
+Nota: Al estar
+tachados b) y c)
+en el examen, se
+resuelve el
+apartado a).
+
+---
+
+## Apartado a)
+
+Lugar de las
+Raíces para
+K >= 0.
+
+Función en lazo
+abierto:
+
+$G(z) = \frac{K(z + 1.2)}{(z - 0.6)(z - 0.9)}$
+
+---
+
+### 1. Polos
+
+Teoría:
+El LdR describe
+las raíces de:
+
+$1 + G(z) = 0$
+
+Polos de lazo
+abierto (K = 0):
+
+$p_1 = 0.6$
+
+$p_2 = 0.9$
+
+Número de polos:
+
+$n = 2$
+
+Cero de lazo
+abierto:
+
+$z_1 = -1.2$
+
+Número de ceros:
+
+$m = 1$
+
+El cero está
+fuera del
+círculo unidad
+(fase no
+mínima):
+
+$|z_1| = 1.2 > 1$
+
+---
+
+### 2. Ramas
+
+Teoría:
+El número de
+ramas es:
+
+$N = \max(n, m) = 2$
+
+Inicio (K = 0):
+Una rama en 0.6
+y otra en 0.9.
+
+Fin (K grande):
+Una rama acaba
+en el cero:
+
+$z_1 = -1.2$
+
+La otra rama va
+hacia infinito:
+
+$n - m = 2 - 1 = 1$
+
+Simetría:
+El LdR es
+simétrico
+respecto al eje
+real.
+
+---
+
+### 3. Eje real
+
+Teoría:
+Un punto real
+pertenece al LdR
+si tiene a su
+derecha un
+número impar de
+polos y ceros.
+
+Puntos críticos:
+
+$-1.2 < 0.6 < 0.9$
+
+Análisis por
+tramos:
+
+Tramo
+(0.9, +inf):
+0 a la derecha
+(par): NO.
+
+Tramo
+(0.6, 0.9):
+1 a la derecha
+(impar): SÍ.
+
+Tramo
+(-1.2, 0.6):
+2 a la derecha
+(par): NO.
+
+Tramo
+(-inf, -1.2):
+3 a la derecha
+(impar): SÍ.
+
+Segmentos del
+LdR en el eje
+real:
+
+$[0.6,\ 0.9]$
+
+$(-\infty,\ -1.2]$
+
+---
+
+### 4. Asíntotas
+
+Teoría:
+Las ramas a
+infinito siguen
+ángulos:
+
+$\theta_k = \frac{(2k + 1)180^\circ}{n - m}$
+
+Para n - m = 1:
+
+$k = 0$
+
+$\theta_0 = 180^\circ$
+
+La asíntota es
+el semieje real
+negativo hacia:
+
+$-\infty$
+
+Centroide:
+
+$\sigma_a = \frac{(0.6 + 0.9) - (-1.2)}{1}$
+
+$\sigma_a = 1.5 + 1.2 = 2.7$
+
+Coincide con el
+eje real hacia
+la izquierda.
+
+---
+
+### 5. Ruptura
+
+Teoría:
+Puntos de salida
+y llegada sobre
+el eje real
+cumplen:
+
+$\frac{dK}{dz} = 0$
+
+Ecuación:
+
+$(z - 0.6)(z - 0.9) + K(z + 1.2) = 0$
+
+$z^2 - 1.5z + 0.54 + K(z + 1.2) = 0$
+
+Despejando K:
+
+$K(z) = -\frac{z^2 - 1.5z + 0.54}{z + 1.2}$
+
+Derivada nula:
+
+$(2z - 1.5)(z + 1.2) - (z^2 - 1.5z + 0.54) = 0$
+
+Desarrollo:
+
+$2z^2 + 0.9z - 1.8 - z^2 + 1.5z - 0.54 = 0$
+
+$z^2 + 2.4z - 2.34 = 0$
+
+Fórmula general:
+
+$z = \frac{-2.4 \pm \sqrt{2.4^2 - 4(-2.34)}}{2}$
+
+$z = \frac{-2.4 \pm \sqrt{5.76 + 9.36}}{2}$
+
+$z = \frac{-2.4 \pm \sqrt{15.12}}{2}$
+
+$\sqrt{15.12} \approx 3.8884$
+
+Punto de salida
+en (0.6, 0.9):
+
+$z_{r1} = \frac{-2.4 + 3.8884}{2}$
+
+$z_{r1} \approx 0.7442$
+
+Ganancia en
+salida:
+
+$K_{r1} = -\frac{(0.7442 - 0.6)(0.7442 - 0.9)}{0.7442 + 1.2}$
+
+$K_{r1} = -\frac{(0.1442)(-0.1558)}{1.9442}$
+
+$K_{r1} \approx 0.0116$
+
+Punto de llegada
+en (-inf, -1.2):
+
+$z_{r2} = \frac{-2.4 - 3.8884}{2}$
+
+$z_{r2} \approx -3.1442$
+
+Ganancia en
+llegada:
+
+$K_{r2} = -\frac{(-3.1442 - 0.6)(-3.1442 - 0.9)}{-3.1442 + 1.2}$
+
+$K_{r2} = \frac{15.1424}{1.9442}$
+
+$K_{r2} \approx 7.7884$
+
+---
+
+### 6. Círculo
+
+Teoría:
+Con 2 polos y un
+cero reales, la
+rama compleja es
+un círculo
+centrado en el
+cero.
+
+Demostración:
+
+$z^2 + (K - 1.5)z + (0.54 + 1.2 K) = 0$
+
+Para raíces:
+
+$z = x \pm j y$
+
+Por Cardano:
+
+Suma de raíces:
+
+$2x = 1.5 - K$
+
+$K = 1.5 - 2x$
+
+Producto:
+
+$x^2 + y^2 = 0.54 + 1.2 K$
+
+Sustituyendo K:
+
+$x^2 + y^2 = 0.54 + 1.2(1.5 - 2x)$
+
+$x^2 + y^2 = 2.34 - 2.4 x$
+
+$x^2 + 2.4 x + y^2 = 2.34$
+
+Cuadrado en x:
+
+$(x + 1.2)^2 - 1.44 + y^2 = 2.34$
+
+$(x + 1.2)^2 + y^2 = 3.78$
+
+Ecuación de una
+circunferencia:
+
+Centro:
+
+$C = (-1.2,\ 0)$
+
+Radio:
+
+$R = \sqrt{3.78}$
+
+$R \approx 1.9442$
+
+Comprobación:
+
+$-1.2 + 1.9442 = 0.7442 = z_{r1}$
+
+$-1.2 - 1.9442 = -3.1442 = z_{r2}$
+
+---
+
+### 7. Límite
+
+Teoría:
+El sistema es
+estable si los
+polos cumplen:
+
+$|z| < 1$
+
+Criterio de
+Jury para
+segundo orden:
+
+$P(z) = z^2 + (K - 1.5)z + (0.54 + 1.2 K)$
+
+Condición 1:
+
+$P(1) > 0$
+
+$2.2 K + 0.04 > 0$
+
+$K > -0.0182$
+
+Condición 2:
+
+$P(-1) > 0$
+
+$0.2 K + 3.04 > 0$
+
+$K > -15.2$
+
+Condición 3:
+
+$|a_0| < 1$
+
+$0.54 + 1.2 K < 1$
+
+$1.2 K < 0.46$
+
+$K < \frac{0.46}{1.2} = \frac{23}{60}$
+
+$K < 0.3833$
+
+Rango estable:
+
+$0 \le K < 0.3833$
+
+Ganancia
+crítica:
+
+$K_{\mathrm{cr}} = \frac{23}{60} \approx 0.3833$
+
+Cruces con el
+círculo unidad:
+
+$z^2 - \frac{67}{60} z + 1 = 0$
+
+$x_c = \frac{67}{120} \approx 0.5583$
+
+$y_c = \pm \sqrt{1 - 0.5583^2}$
+
+$y_c \approx \pm 0.8296$
+
+Puntos de cruce:
+
+$z_c = 0.5583 \pm j 0.8296$
+
+Ángulo de cruce:
+
+$\theta_c = \arccos(0.5583)$
+
+$\theta_c \approx 56.06^\circ$
+
+$\theta_c \approx 0.9784\ \mathrm{rad}$
+
+Pulsación en el
+límite (T=0.2):
+
+$\omega_{\mathrm{osc}} = \frac{0.9784}{0.2}$
+
+$\omega_{\mathrm{osc}} \approx 4.892\ \mathrm{rad/s}$
+
+---
+
+### 8. Puntos
+
+Puntos guía de
+la trayectoria:
+
+Cruce con eje
+imaginario
+(x = 0):
+
+$K = 1.5 - 2(0) = 1.5$
+
+$y = \pm \sqrt{3.78 - 1.44} = \pm \sqrt{2.34}$
+
+$z = \pm j 1.5297$
+
+Máxima altura
+(x = -1.2):
+
+$K = 1.5 - 2(-1.2) = 3.9$
+
+$z = -1.2 \pm j 1.9442$
+
+---
+
+### 9. Esbozo
+
+Diagrama ASCII
+(no a escala):
+
+```
+     Im
+     ^
+  .--+--.
+ /   |   \
+-o---o-|-pp>Re
+ \   |   /
+  '--+--'
+o:-3.14,-1.2
+p:0.6, 0.9
+```
+
+Evolución del
+LdR al crecer K:
+
+1. K = 0:
+Polos en 0.6 y
+0.9.
+
+2. Para K menor
+a 0.0116:
+Se aproximan por
+el eje real.
+
+3. K = 0.0116:
+Chocan y salen
+a 90 grados en:
+
+$z_{r1} = 0.7442$
+
+4. En el rango
+0.0116 a 0.3833:
+Recorren el arco
+circular dentro
+del círculo
+unidad
+(es estable).
+
+5. K = 0.3833:
+Salen de la
+zona estable en:
+
+$z_c = 0.5583 \pm j 0.8296$
+
+6. K = 1.5:
+Cruzan el eje
+imaginario en:
+
+$z = \pm j 1.5297$
+
+7. K = 3.9:
+Máxima altura
+en:
+
+$z = -1.2 \pm j 1.9442$
+
+8. K = 7.7884:
+Reingresan al
+eje real en:
+
+$z_{r2} = -3.1442$
+
+9. K > 7.7884:
+Una rama va a la
+derecha al cero:
+
+$z_1 = -1.2$
+
+La otra va a la
+izquierda hacia:
+
+$-\infty$
+
+---
+
+<a name="6"></a>
+
+## Problema 6
+
+**Enunciado:**
+
+6. (4p)
+Se está
+controlando a un
+proceso cuya
+función de
+transferencia
+es:
+
+$G(s) = \frac{1}{s(s + 3)}$
+
+mediante un
+controlador
+proporcional, y
+utilizando una
+tarjeta que
+muestrea cada
+décima de
+segundo. Se
+desea
+incorporar una
+red de tipo:
+
+$D(z) = \frac{z + a}{z + b}$
+
+de forma que se
+satisfagan
+simultáneamente
+las dos
+siguientes
+especifica-
+ciones:
+
+a) El sistema
+completo tenga
+error de
+posición nulo
+
+b) Que si con la
+estrategia
+proporcional la
+ganancia K podía
+aumentar hasta
+el valor M,
+antes de que se
+hiciese
+inestable, con
+la red pueda
+hacerlo hasta
+2M.
+
+Estudiar todas
+las
+alternativas
+posibles, y
+tratar de
+resolver dos de
+ellas.
+
+Una vez diseñada
+la red, plantee
+correctamente el
+problema de
+elegir un valor
+de K que haga
+que el sistema
+tenga un tiempo
+de asentamiento
+de dos segundos
+aproximadamente.
+Explique,
+además, cómo lo
+haría en
+MATLAB.
+
+---
+
+## Apartado a)
+
+Planta discreta
+y ganancia
+límite M.
+
+### 1. ZOH
+
+Teoría (ZOH):
+Al discretizar
+con tarjeta, se
+utiliza un
+retenedor de
+orden cero:
+
+$B_0(s) = \frac{1 - e^{-sT}}{s}$
+
+Transferencia
+discreta:
+
+$G(z) = (1 - z^{-1})\mathcal{Z}\left\{\frac{G(s)}{s}\right\}$
+
+$G(z) = \frac{z - 1}{z}\mathcal{Z}\left\{\frac{1}{s^2(s + 3)}\right\}$
+
+---
+
+### 2. Simple
+
+Descomposición
+en fracciones
+simples:
+
+$\frac{1}{s^2(s + 3)} = \frac{A}{s^2} + \frac{B}{s} + \frac{C}{s + 3}$
+
+Constante A:
+
+$A = \left.\frac{1}{s + 3}\right|_{s=0} = \frac{1}{3}$
+
+Constante C:
+
+$C = \left.\frac{1}{s^2}\right|_{s=-3} = \frac{1}{9}$
+
+Constante B:
+
+$B + C = 0$
+
+$B = -C = -\frac{1}{9}$
+
+Resultado:
+
+$\frac{1}{s^2(s + 3)} = \frac{1}{3 s^2} - \frac{1}{9 s} + \frac{1}{9(s + 3)}$
+
+---
+
+### 3. Transf. Z
+
+Por tablas de
+la transformada
+Z:
+
+$\mathcal{Z}\left\{\frac{1}{s^2}\right\} = \frac{T z}{(z - 1)^2}$
+
+$\mathcal{Z}\left\{\frac{1}{s}\right\} = \frac{z}{z - 1}$
+
+$\mathcal{Z}\left\{\frac{1}{s + 3}\right\} = \frac{z}{z - e^{-3T}}$
+
+Multiplicando
+por (z - 1)/z:
+
+$G(z) = \frac{T}{3(z - 1)} - \frac{1}{9} + \frac{z - 1}{9(z - e^{-3T})}$
+
+Definimos el
+polo real:
+
+$\alpha = e^{-3T}$
+
+Reducción a
+común
+denominador:
+
+$G(z) = \frac{3T(z - \alpha) - (z - 1)(z - \alpha) + (z - 1)^2}{9(z - 1)(z - \alpha)}$
+
+Numerador:
+
+$N(z) = (3T - 1 + \alpha)z + (1 - \alpha - 3T\alpha)$
+
+$G(z) = \frac{b_1 z + b_0}{(z - 1)(z - \alpha)}$
+
+---
+
+### 4. Planta
+
+Valores con
+T = 0.1 s:
+
+$3T = 0.3$
+
+$\alpha = e^{-0.3} \approx 0.740818$
+
+Coeficiente b1:
+
+$b_1 = \frac{0.3 - 1 + 0.740818}{9}$
+
+$b_1 = \frac{0.040818}{9}$
+
+$b_1 \approx 0.004535$
+
+Coeficiente b0:
+
+$b_0 = \frac{1 - 1.3(0.740818)}{9}$
+
+$b_0 = \frac{0.036936}{9}$
+
+$b_0 \approx 0.004104$
+
+Cero de la
+planta:
+
+$z_0 = -\frac{b_0}{b_1}$
+
+$z_0 = -\frac{0.004104}{0.004535}$
+
+$z_0 \approx -0.9049$
+
+Planta discreta:
+
+$G(z) = \frac{0.004535 z + 0.004104}{(z - 1)(z - 0.7408)}$
+
+$G(z) = \frac{0.004535(z + 0.9049)}{(z - 1)(z - 0.7408)}$
+
+---
+
+### 5. Límite M
+
+Lazo cerrado
+con ganancia K:
+
+$1 + K G(z) = 0$
+
+$(z - 1)(z - \alpha) + K(b_1 z + b_0) = 0$
+
+Polinomio
+característico:
+
+$P(z) = z^2 + (K b_1 - 1 - \alpha)z + (\alpha + K b_0) = 0$
+
+Criterio de Jury
+(orden 2):
+
+Condición 1:
+
+$P(1) = K(b_1 + b_0) > 0$
+
+$K > 0$
+
+Condición 2:
+
+$P(-1) = 2(1 + \alpha) - K(b_1 - b_0) > 0$
+
+$K < \frac{2(1 + \alpha)}{b_1 - b_0}$
+
+$K < \frac{3.481636}{0.0004313} \approx 8072$
+
+Condición 3
+(módulo):
+
+$|\alpha + K b_0| < 1$
+
+$\alpha + K b_0 < 1$
+
+$K < \frac{1 - \alpha}{b_0}$
+
+Límite crítico:
+
+$M = \frac{1 - 0.740818}{0.00410403}$
+
+$M = \frac{0.259182}{0.00410403}$
+
+$M \approx 63.15$
+
+Nuevo límite
+requerido:
+
+$2M = 2(63.1529)$
+
+$2M \approx 126.31$
+
+---
+
+## Apartado b)
+
+Alternativas y
+dos diseños
+completos.
+
+### 1. Reglas
+
+Requisito a)
+(error nulo):
+
+$e_p = \frac{1}{1 + K_p}$
+
+$K_p = \lim_{z \to 1} K D(z) G(z)$
+
+Como G(z) tiene
+polo en z = 1:
+
+$K_p = \infty \iff e_p = 0$
+
+Se exige no
+cancelar el polo
+en z = 1:
+
+$a \neq -1$
+
+Por estabilidad
+de Jury:
+
+$a > -1$
+
+Requisito b):
+
+$K_{\max} = 2M = 126.31$
+
+---
+
+### 2. Opciones
+
+Estudio de
+todas las
+alternativas:
+
+Alt. 1 (Polo):
+Cancelar el polo
+real de G(z):
+
+$a = -\alpha = -0.7408$
+
+Reduce el lazo
+a 2º orden. Polo
+cancelado es
+estable:
+
+$|0.7408| < 1$
+
+Genera red de
+adelanto sin
+ringing. Óptima.
+
+Alt. 2 (Cero):
+Cancelar el cero
+de muestreo:
+
+$b = \frac{b_0}{b_1} = 0.9049$
+
+Lazo de 2º
+orden. El polo
+en -0.9049 crea
+ringing en u[k].
+
+Alt. 3 (z = 1):
+Cancelar polo en
+la unidad:
+
+$a = -1$
+
+DESCARTADA:
+pasa a tipo 0 e
+incumple a):
+
+$e_p \neq 0$
+
+Alt. 4 (Tipo 2):
+Añadir segundo
+integrador:
+
+$b = -1$
+
+DESCARTADA: el
+atraso de fase
+reduce el margen
+y siempre da:
+
+$K_{\max} < M < 2M$
+
+Alt. 5 (Orden 3)
+Sin cancelar. Se
+fija un valor y
+se halla el otro
+con Jury orden 3
+en K = 2M:
+
+5a) PD discreto
+con b = 0:
+
+$D(z) = \frac{z + a}{z}$
+
+Muy práctica y
+sin ringing.
+
+5b) Cero en el
+origen (a = 0):
+
+$D(z) = \frac{z}{z + b}$
+
+5c) Red general:
+
+$-b < -a < 1$
+
+---
+
+### 3. Red 1
+
+Se cancela el
+polo en 0.7408:
+
+$a = -0.7408$
+
+Lazo abierto:
+
+$L_1(z) = K \frac{b_1 z + b_0}{(z - 1)(z + b)}$
+
+Ecuación de
+orden 2:
+
+$P_1(z) = z^2 + (b - 1 + K b_1)z + (-b + K b_0) = 0$
+
+Jury (módulo):
+
+$-b + K b_0 = 1$
+
+$K_{\max} = \frac{1 + b}{b_0}$
+
+Imponiendo 2M:
+
+$\frac{1 + b}{b_0} = \frac{2(1 - \alpha)}{b_0}$
+
+$1 + b = 2(1 - \alpha)$
+
+$b = 1 - 2\alpha$
+
+$b = 1 - 2(0.740818)$
+
+$b = 1 - 1.481636$
+
+$b = -0.4816$
+
+Comprobación:
+
+$|b| = 0.4816 < 1$
+
+Polo estable.
+
+Red 1 diseñada
+(adelanto):
+
+$D_1(z) = \frac{z - 0.7408}{z - 0.4816}$
+
+---
+
+### 4. Red 2
+
+Polo en el
+origen (b = 0):
+
+$D_2(z) = \frac{z + a}{z}$
+
+Ecuación de
+orden 3:
+
+$P_2(z) = z^3 + a_2 z^2 + a_1 z + a_0 = 0$
+
+Coeficientes:
+
+$a_3 = 1$
+
+$a_2 = -(1 + \alpha) + K b_1$
+
+$a_1 = \alpha + K b_0 + K b_1 a$
+
+$a_0 = K b_0 a$
+
+En K = 2M:
+
+$K = 126.31$
+
+$K b_0 = 2(1 - \alpha) = 0.518364$
+
+$K b_1 = 0.572842$
+
+$a_2 = -1.167976$
+
+$a_1 = 1.259182 + 0.572842 a$
+
+$a_0 = 0.518364 a$
+
+Condición límite
+de Jury 3:
+
+$1 - a_0^2 + a_0 a_2 - a_1 = 0$
+
+Sustituyendo:
+
+$0.26870 a^2 + 1.17828 a + 0.25918 = 0$
+
+Discriminante:
+
+$\Delta = 1.17828^2 - 4(0.26870)(0.25918)$
+
+$\Delta \approx 1.10977$
+
+$\sqrt{\Delta} \approx 1.05346$
+
+Raíz válida
+(con a > -1):
+
+$a = \frac{-1.17828 + 1.05346}{2(0.26870)}$
+
+$a = -\frac{0.12482}{0.53740}$
+
+$a \approx -0.2323$
+
+Red 2 diseñada
+(PD discreto):
+
+$D_2(z) = \frac{z - 0.2323}{z}$
+
+---
+
+## Apartado c)
+
+Elección de K
+para tiempo
+ts = 2 s.
+
+### 1. Criterio
+
+Teoría:
+El tiempo de
+asentamiento
+depende de la
+atenuación
+sigma:
+
+$s = -\sigma \pm j\omega_d$
+
+Criterio del 2%:
+
+$t_s \approx \frac{4}{\sigma}$
+
+$\sigma = \frac{4}{t_s} = \frac{4}{2}$
+
+$\sigma = 2\ \mathrm{s}^{-1}$
+
+(Para el 5%:
+sigma = 1.5 s).
+
+---
+
+### 2. Radio z
+
+Mapeo discreto:
+
+$r = e^{-\sigma T}$
+
+Con T = 0.1 s:
+
+$r = e^{-2(0.1)} = e^{-0.2}$
+
+$r \approx 0.8187$
+
+La recta sigma=2
+mapea a una
+circunferencia
+de radio:
+
+$r = 0.8187$
+
+El problema es
+hallar K en el
+LdR donde los
+polos corten
+este círculo:
+
+$|z| = 0.8187$
+
+---
+
+### 3. Ajuste K
+
+Tomando la
+Red 1:
+
+$P_1(z) = z^2 + (K b_1 - 1.4816)z + (0.4816 + K b_0) = 0$
+
+Punto ruptura
+del LdR:
+
+$z_r = 0.7203$
+
+Como r = 0.8187
+es mayor a zr,
+hay dos cruces:
+
+Caso real
+(sobreamortig.):
+
+Polo en 0.8187:
+
+$K_1 = -\frac{(0.8187 - 1)(0.8187 - 0.4816)}{0.004535(0.8187) + 0.004104}$
+
+$K_1 \approx 7.82$
+
+Segundo polo en:
+
+$z_2 = 0.6275 < 0.8187$
+
+Respuesta suave
+sin
+sobreimpulso.
+
+Caso complejo
+(subamortig.):
+
+Término
+independiente es
+el radio al
+cuadrado:
+
+$0.481636 + K_2 b_0 = r^2$
+
+$r^2 = e^{-0.4} = 0.670320$
+
+$K_2 = \frac{0.670320 - 0.481636}{0.00410403}$
+
+$K_2 \approx 45.98$
+
+Polos complejos:
+
+$z_{1,2} = 0.6366 \pm j 0.5149$
+
+$\zeta \approx 0.282$
+
+Ambos valores
+cumplen ts=2 s:
+K = 7.82 es no
+oscilatorio
+(simulado 2.3 s,
+0% sobrepaso;
+con K = 8.5 da
+2.0 s exacto) y
+K = 45.98 es
+subamortiguado
+(simulado 2.0 s,
+sobrepaso 38.4%)
+
+---
+
+## Apartado d)
+
+Procedimiento
+en MATLAB.
+
+### 1. Modelo
+
+Definir G(s),
+discretizar y
+definir la red:
+
+```
+T = 0.1;
+Gs = tf(1,
+  [1 3 0]);
+Gz = c2d(Gs,
+  T, 'zoh');
+a = -0.7408;
+b = -0.4816;
+Dz = tf([1 a],
+  [1 b], T);
+L = minreal(
+  Dz * Gz);
+```
+
+---
+
+### 2. LdR corte
+
+Trazar el LdR y
+superponer el
+círculo de radio
+r = 0.8187:
+
+```
+ts = 2;
+r = exp(
+  -4*T/ts);
+rlocus(L);
+zgrid;
+hold on;
+th = 0:0.01:
+  2*pi;
+plot(
+  r*cos(th),
+  r*sin(th),
+  'r--');
+[K, p] =
+  rlocfind(L);
+```
+
+Con rlocfind se
+hace clic en la
+intersección del
+LdR con la curva
+roja para
+obtener K.
+
+---
+
+### 3. Ajuste
+
+Simulación del
+escalón y
+ajuste fino:
+
+```
+Tlc = feedback(
+  K*L, 1);
+step(Tlc);
+s =
+  stepinfo(Tlc);
+s.SettlingTime
+s.Overshoot
+```
+
+Si el tiempo
+difiere de 2 s
+por efecto del
+cero en -0.9049,
+se reajusta K
+iterativamente
+en rltool hasta
+lograr 2 s.
+
+Comprobación de
+márgenes M y 2M:
+
+```
+allmargin(Gz)
+  .GainMargin
+allmargin(L)
+  .GainMargin
+```
+
+---
+
+<a name="7"></a>
+
+## Problema 7
+
+**Enunciado:**
+
+7. (4p)
+Se tiene un
+sistema cuya
+función de
+transferencia en
+lazo abierto
+conocida es:
+
+$G(z) = \frac{5}{z - 0.9}$
+
+. Se va a
+diseñar una
+estrategia de
+control
+utilizando un
+controlador con
+la forma:
+
+$D(z) = K_p \left( 1 + T_I \frac{z + 1}{z - 1} \right)$
+
+. Plantear las
+ecuaciones
+necesarias
+(ojo, no se pide
+resolverlas)
+para que el
+sistema cumplan
+simultáneamente
+las siguientes
+especificaciones
+de diseño:
+
+a) Error de
+posición menor
+del 1%
+
+b) Error de
+velocidad igual
+a 0.1
+
+c) Factor de
+amortiguamiento
+de 0.7
+
+Comprobar que el
+sistema de
+ecuaciones
+obtenido esté
+bien planteado
+en cuanto al
+número de
+ecuaciones y de
+incógnitas.
+
+---
+
+### 1. Modelo
+
+Controlador PI
+discreto en una
+sola fracción:
+
+$D(z) = K_p \left( 1 + T_I \frac{z + 1}{z - 1} \right)$
+
+$D(z) = K_p \frac{(z - 1) + T_I(z + 1)}{z - 1}$
+
+$D(z) = K_p \frac{z - 1 + T_I z + T_I}{z - 1}$
+
+$D(z) = K_p \frac{(1 + T_I)z + (T_I - 1)}{z - 1}$
+
+Aporta un polo
+integrador en:
+
+$z = 1$
+
+siempre que:
+
+$K_p T_I \neq 0$
+
+### 2. Lazo
+
+Función en lazo
+abierto:
+
+$L(z) = D(z) G(z)$
+
+$L(z) = K_p \frac{(1 + T_I)z + (T_I - 1)}{z - 1} \cdot \frac{5}{z - 0.9}$
+
+$L(z) = \frac{5 K_p \left[(1 + T_I)z + (T_I - 1)\right]}{(z - 1)(z - 0.9)}$
+
+Tiene un polo
+en la unidad sin
+cancelación: el
+lazo abierto es
+de tipo 1.
+
+### 3. Caract
+
+Teoría:
+Ecuación
+característica
+en lazo cerrado
+con realimenta-
+ción unitaria:
+
+$1 + L(z) = 0$
+
+Sustituyendo:
+
+$1 + \frac{5 K_p \left[(1 + T_I)z + (T_I - 1)\right]}{(z - 1)(z - 0.9)} = 0$
+
+Multiplicando
+por el
+denominador:
+
+$(z - 1)(z - 0.9) + 5 K_p \left[(1 + T_I)z + (T_I - 1)\right] = 0$
+
+Desarrollo del
+primer producto:
+
+$(z - 1)(z - 0.9) = z^2 - 1.9 z + 0.9$
+
+Desarrollo del
+segundo término:
+
+$5 K_p (1 + T_I) z + 5 K_p (T_I - 1)$
+
+Polinomio
+característico:
+
+$P(z) = z^2 + a_1 z + a_0 = 0$
+
+Coeficientes:
+
+$a_1 = 5 K_p (1 + T_I) - 1.9$
+
+$a_0 = 0.9 + 5 K_p (T_I - 1)$
+
+El lazo cerrado
+es de orden 2.
+
+### 4. Estable
+
+Teoría:
+Para aplicar el
+Teorema del
+Valor Final en
+los errores en
+régimen
+permanente, el
+sistema en lazo
+cerrado debe ser
+estable.
+
+Por el Criterio
+de Jury para
+orden 2:
+
+1) Condición en
+la unidad:
+
+$P(1) > 0$
+
+$1 + a_1 + a_0 > 0$
+
+$10 K_p T_I > 0$
+
+$K_p T_I > 0$
+
+1) Condición en
+menos uno:
+
+$P(-1) > 0$
+
+$1 - a_1 + a_0 > 0$
+
+$3.8 - 10 K_p > 0$
+
+$K_p < 0.38$
+
+1) Condición de
+módulo:
+
+$\vert{}a_0\vert{} < 1$
+
+$-1 < 0.9 + 5 K_p (T_I - 1) < 1$
+
+Estas son
+desigualdades de
+estabilidad.
+
+## Apartado a)
+
+Requisito:
+Error de
+posición menor
+del 1%:
+
+$e_p < 0.01$
+
+Teoría:
+Error en
+régimen
+permanente ante
+escalón
+unitario:
+
+$R(z) = \frac{z}{z - 1}$
+
+Señal de error:
+
+$E(z) = \frac{R(z)}{1 + L(z)}$
+
+Por el Teorema
+del Valor Final:
+
+$e_p = \lim_{z \to 1} (z - 1) E(z)$
+
+$e_p = \lim_{z \to 1} (z - 1) \frac{z}{(z - 1)[1 + L(z)]}$
+
+$e_p = \lim_{z \to 1} \frac{z}{1 + L(z)} = \frac{1}{1 + K_{pos}}$
+
+Constante de
+error estático
+de posición:
+
+$K_{pos} = \lim_{z \to 1} L(z)$
+
+$K_{pos} = \lim_{z \to 1} \frac{5 K_p [(1 + T_I)z + (T_I - 1)]}{(z - 1)(z - 0.9)}$
+
+Numerador en la
+unidad:
+
+$5 K_p [1 + T_I + T_I - 1] = 10 K_p T_I$
+
+Denominador en
+la unidad:
+
+$(1 - 1)(1 - 0.9) = 0$
+
+Como el lazo
+cerrado es
+estable:
+
+$K_p T_I > 0$
+
+Por tanto:
+
+$K_{pos} = \infty$
+
+El error de
+posición es
+nulo:
+
+$e_p = \frac{1}{1 + \infty} = 0$
+
+Como cero es
+menor que 0.01:
+
+$0 < 0.01$
+
+Conclusión a):
+Se satisface de
+forma intrínseca
+al ser la planta
+con controlador
+de tipo 1. No
+aporta ninguna
+ecuación de
+igualdad; solo
+exige:
+
+$K_p T_I > 0$
+
+## Apartado b)
+
+Requisito:
+Error de
+velocidad igual
+a 0.1:
+
+$e_v = 0.1$
+
+Teoría:
+Error en
+régimen
+permanente ante
+rampa discreta
+en muestras:
+
+$r(k) = k$
+
+$R(z) = \frac{z}{(z - 1)^2}$
+
+Por el Teorema
+del Valor Final:
+
+$e_v = \lim_{z \to 1} (z - 1) E(z)$
+
+$e_v = \lim_{z \to 1} (z - 1) \frac{z}{(z - 1)^2 [1 + L(z)]}$
+
+$e_v = \lim_{z \to 1} \frac{z}{(z - 1) + (z - 1) L(z)}$
+
+$e_v = \frac{1}{K_v}$
+
+Constante de
+error estático
+de velocidad:
+
+$K_v = \lim_{z \to 1} (z - 1) L(z)$
+
+Sustituyendo
+la función de
+lazo abierto:
+
+$K_v = \lim_{z \to 1} (z - 1) \frac{5 K_p [(1 + T_I)z + (T_I - 1)]}{(z - 1)(z - 0.9)}$
+
+Cancelando el
+factor común:
+
+$(z - 1)$
+
+$K_v = \lim_{z \to 1} \frac{5 K_p [(1 + T_I)z + (T_I - 1)]}{z - 0.9}$
+
+Evaluando en la
+unidad:
+
+$K_v = \frac{5 K_p (2 T_I)}{1 - 0.9} = \frac{10 K_p T_I}{0.1}$
+
+$K_v = 100 K_p T_I$
+
+Imponiendo el
+error exigido:
+
+$e_v = \frac{1}{100 K_p T_I} = 0.1$
+
+$100 K_p T_I = 10$
+
+Ecuación (1):
+
+$K_p T_I = 0.1$
+
+Nota teórica:
+Si la rampa se
+muestrease con
+periodo T:
+
+$r(kT) = k T$
+
+$R(z) = \frac{T z}{(z - 1)^2}$
+
+$K_v = \frac{100 K_p T_I}{T}$
+
+$e_v = \frac{T}{100 K_p T_I} = 0.1$
+
+$K_p T_I = \frac{T}{10}$
+
+## Apartado c)
+
+Requisito:
+Factor de
+amortiguamiento:
+
+$\zeta = 0.7$
+
+Teoría:
+Los polos en
+lazo cerrado de
+segundo orden
+subamortiguado
+son complejos
+conjugados:
+
+$z_{1,2} = r e^{\pm j\theta}$
+
+Mapeo s a z:
+Relación exacta:
+
+$z = e^{sT}$
+
+Polos continuos
+patrón:
+
+$s_{1,2} = -\zeta \omega_n \pm j \omega_n \sqrt{1 - \zeta^2}$
+
+Mapeando al
+plano discreto:
+
+$z_{1,2} = e^{-\zeta \omega_n T} e^{\pm j \omega_n T \sqrt{1 - \zeta^2}}$
+
+Módulo y ángulo:
+
+$r = e^{-\zeta \omega_n T}$
+
+$\theta = \omega_n T \sqrt{1 - \zeta^2}$
+
+Despejando el
+producto de
+frecuencia y
+periodo:
+
+$\omega_n T = \frac{\theta}{\sqrt{1 - \zeta^2}}$
+
+Sustituyendo en
+el módulo se
+obtiene la
+espiral de
+amortiguamiento
+constante:
+
+$r = \exp\left( -\frac{\zeta}{\sqrt{1 - \zeta^2}} \theta \right)$
+
+Para 0.7:
+
+$\sqrt{1 - 0.7^2} = \sqrt{0.51} \approx 0.7141$
+
+Cociente:
+
+$\frac{0.7}{\sqrt{0.51}} \approx 0.9802$
+
+Ecuación (2):
+
+$r = e^{-\frac{0.7}{\sqrt{0.51}}\,\theta}$
+
+O en forma
+logarítmica:
+
+$\frac{-\ln(r)}{\sqrt{[\ln(r)]^2 + \theta^2}} = 0.7$
+
+Polinomio
+deseado con
+raíces complejas
+conjugadas:
+
+$P_d(z) = (z - r e^{j\theta})(z - r e^{-j\theta})$
+
+$P_d(z) = z^2 - (2 r \cos\theta) z + r^2$
+
+Igualando los
+coeficientes con
+el polinomio
+característico:
+
+$z^2 + a_1 z + a_0 = z^2 - (2 r \cos\theta) z + r^2$
+
+Coeficiente
+de z (Ec. 3):
+
+$5 K_p (1 + T_I) - 1.9 = -2 r \cos\theta$
+
+Término indep.
+(Ec. 4):
+
+$0.9 + 5 K_p (T_I - 1) = r^2$
+
+## Apartado d)
+
+Comprobación
+del sistema de
+ecuaciones:
+
+### 1. Resumen
+
+Ecuaciones
+planteadas:
+
+Ec. (1) [de b]:
+
+$K_p T_I = 0.1$
+
+Ec. (2) [de c]:
+
+$r = e^{-\frac{0.7}{\sqrt{0.51}}\,\theta}$
+
+Ec. (3) [de c]:
+
+$5 K_p (1 + T_I) - 1.9 = -2 r \cos\theta$
+
+Ec. (4) [de c]:
+
+$0.9 + 5 K_p (T_I - 1) = r^2$
+
+Restricciones de
+validez física:
+
+$0 < \theta < \pi$
+
+$0 < r < 1$
+
+$K_p T_I > 0$
+
+### 2. Recuento
+
+En 4 variables:
+
+Incógnitas (4):
+
+$K_p,\ T_I,\ r,\ \theta$
+
+Ecuaciones (4):
+Ec. (1), Ec.
+(2), Ec. (3) y
+Ec. (4).
+
+Grados de
+libertad:
+
+$GL = 4 - 4 = 0$
+
+Sistema
+determinado.
+
+Forma compacta
+(2 variables):
+Despejando r y
+el ángulo de
+Ec. (3) y (4):
+
+$r = \sqrt{a_0}$
+
+$\theta = \arccos\left(\frac{-a_1}{2\sqrt{a_0}}\right)$
+
+Sustituyendo en
+Ec. (2), quedan
+2 ecuaciones y
+2 incógnitas:
+
+$K_p,\ T_I$
+
+Ecuación I:
+
+$K_p T_I = 0.1$
+
+Ecuación II:
+
+$\frac{1}{2}\ln(a_0) = -\frac{0.7}{\sqrt{0.51}}\arccos\left(\frac{-a_1}{2\sqrt{a_0}}\right)$
+
+Con:
+
+$a_1 = 5 K_p (1 + T_I) - 1.9$
+
+$a_0 = 0.9 + 5 K_p (T_I - 1)$
+
+Formulación con
+frecuencia
+normalizada:
+
+$\Omega = \omega_n T$
+
+Incógnitas (3):
+
+$K_p,\ T_I,\ \Omega$
+
+Ecuaciones (3):
+
+$K_p T_I = 0.1$
+
+$5 K_p (1 + T_I) - 1.9 = -2 e^{-0.7\Omega}\cos(\Omega\sqrt{0.51})$
+
+$0.9 + 5 K_p (T_I - 1) = e^{-1.4\Omega}$
+
+$GL = 3 - 3 = 0$
+
+### 3. Balance
+
+El sistema está
+BIEN PLANTEADO
+al poseer igual
+número de
+ecuaciones
+independientes
+que de
+incógnitas (4
+ecuaciones y 4
+incógnitas, o
+2 y 2).
+
+Observaciones:
+
+1) El requisito
+a) no introduce
+ecuación extra
+porque se cumple
+idénticamente al
+ser tipo 1.
+2) El sistema es
+no lineal y
+trascendente
+(exponenciales y
+trigonométricas)
+por lo que su
+resolución debe
+ser numérica o
+gráfica.
+3) Queda bien
+planteado si la
+rampa es en
+muestras o si el
+periodo T es
+conocido.
+
+---
+
+<a name="8"></a>
+
+## Problema 8
+
+**Enunciado:**
+
+8. (4p)
+Se sabe que la
+función de
+transferencia
+discreta de un
+sistema,
+muestreado cada
+0.1 segundo
+tiene un cero y
+dos polos.
+
+a) Suponiendo
+que se utiliza
+un controlador
+proporcional, y
+utilizando
+información de
+la figura, donde
+se representa
+parcialmente el
+diagrama de las
+raíces, obtenga
+dicha función de
+transferencia.
+
+b) Para una
+ganancia dada,
+obtenga la
+expresión de la
+respuesta
+temporal del
+sistema en lazo
+abierto ante un
+salto escalón
+unitario.
+
+c) Obtenga el
+rango de
+estabilidad del
+sistema con el
+controlador del
+apartado a.
+
+d) De los
+valores de K que
+hacen factor de
+amortiguamiento
+unidad, ¿cuál es
+el mayor?
+
+e) ¿Cómo es el
+diseño del
+apartado d) en
+cuenta a
+satisfacción del
+T. de Shannon?.
+
+f)
+~~Para K=0.1~~
+~~obtenga los~~
+~~márgenes de~~
+~~fase y~~
+~~ganancia e~~
+~~inter-~~
+~~prételos.~~
+
+Nota: Al estar
+tachado f) en el
+examen, se
+resuelven los
+apartados a) a
+e).
+
+---
+
+## Apartado a)
+
+### 1. Planta
+
+Periodo de
+muestreo:
+
+$T = 0.1\ \mathrm{s}$
+
+Teoría:
+En el Lugar de
+las Raíces
+(LdR), las ramas
+parten de los
+polos en lazo
+abierto:
+
+$K = 0$
+
+marcados con
+aspas en el
+plano discreto.
+
+De la figura se
+leen dos polos
+en el eje real:
+
+$p_1 = 0.58$
+
+$p_2 = 0.88$
+
+Al tener
+coeficientes
+reales y un
+único cero, éste
+ha de ser real:
+
+$z_0 \in \mathbb{R}$
+
+Forma de la
+planta para una
+ganancia dada:
+
+$G(z) = K_0 \frac{z - z_0}{(z - 0.58)(z - 0.88)}$
+
+Con control
+proporcional de
+ganancia K, la
+ganancia total
+de lazo es:
+
+$K_t = K \cdot K_0$
+
+### 2. Cruce
+
+La rama compleja
+corta al círculo
+unidad con un
+ángulo de 56°:
+
+$\vert{}z_c\vert{} = 1$
+
+$\theta_c = 56^\circ$
+
+En forma
+cartesiana:
+
+$z_c = e^{j 56^\circ} = \cos(56^\circ) + j\sin(56^\circ)$
+
+$x_c = \cos(56^\circ) \approx 0.5592$
+
+$y_c = \sin(56^\circ) \approx 0.8290$
+
+$z_c = 0.5592 + j\,0.8290$
+
+### 3. Cero
+
+Teoría:
+Condición de
+argumento en el
+LdR directo:
+
+$\sum \angle(z_c - z_i) - \sum \angle(z_c - p_i) = -180^\circ$
+
+Para un cero y
+dos polos:
+
+$\phi_z - (\phi_{p1} + \phi_{p2}) = -180^\circ$
+
+Vector desde el
+polo en 0.58:
+
+$z_c - 0.58 = -0.0208 + j\,0.8290$
+
+Ángulo en el 2º
+cuadrante:
+
+$\phi_{p1} = 180^\circ - \arctan\left(\frac{0.8290}{0.0208}\right)$
+
+$\phi_{p1} = 180^\circ - 88.56^\circ = 91.44^\circ$
+
+Vector desde el
+polo en 0.88:
+
+$z_c - 0.88 = -0.3208 + j\,0.8290$
+
+Ángulo en el 2º
+cuadrante:
+
+$\phi_{p2} = 180^\circ - \arctan\left(\frac{0.8290}{0.3208}\right)$
+
+$\phi_{p2} = 180^\circ - 68.85^\circ = 111.15^\circ$
+
+Suma de ángulos
+de los polos:
+
+$\phi_{p1} + \phi_{p2} = 91.44^\circ + 111.15^\circ = 202.59^\circ$
+
+Ángulo del cero:
+
+$\phi_z = 202.59^\circ - 180^\circ = 22.59^\circ$
+
+Por trigonomet.:
+
+$\tan(\phi_z) = \frac{y_c}{x_c - z_0}$
+
+$z_0 = x_c - \frac{y_c}{\tan(\phi_z)}$
+
+$z_0 = 0.5592 - \frac{0.8290}{0.4161}$
+
+$z_0 = 0.5592 - 1.9924 = -1.4332$
+
+### 4. Chequeo
+
+Verificación
+algebraica por
+la ecuación
+característica
+en el cruce:
+
+$(z - 0.58)(z - 0.88) + K_t (z - z_0) = 0$
+
+$z^2 + (K_t - 1.46)z + (0.5104 - K_t z_0) = 0$
+
+Polinomio con
+raíces en el
+círculo unidad
+a 56°:
+
+$z^2 - 2\cos(56^\circ)z + 1 = 0$
+
+$z^2 - 1.1184 z + 1 = 0$
+
+Igualando
+coeficientes:
+
+$K_t - 1.46 = -1.1184$
+
+$K_t = 0.3416$
+
+$0.5104 - K_t z_0 = 1$
+
+$z_0 = \frac{0.5104 - 1}{0.3416} = -1.4332$
+
+Coincidencia
+exacta.
+
+### 5. Resultado
+
+Función de
+transferencia
+con ganancia
+dada:
+
+$G(z) = K_0 \frac{z + 1.4332}{(z - 0.58)(z - 0.88)}$
+
+Forma expandida
+del divisor:
+
+$G(z) = K_0 \frac{z + 1.4332}{z^2 - 1.46 z + 0.5104}$
+
+Normalizada con
+ganancia 1:
+
+$G(z) = \frac{z + 1.4332}{(z - 0.58)(z - 0.88)}$
+
+## Apartado b)
+
+Teoría:
+La salida en z
+en lazo abierto
+es:
+
+$Y(z) = G(z) U(z)$
+
+Para un escalón
+unitario:
+
+$u(k) = 1,\quad k \ge 0$
+
+$U(z) = \frac{z}{z - 1}$
+
+Sustituyendo:
+
+$Y(z) = K_0 \frac{z(z + 1.4332)}{(z - 1)(z - 0.58)(z - 0.88)}$
+
+Descomposición
+en fracciones:
+
+$\frac{Y(z)}{z} = K_0 \left( \frac{A}{z - 1} + \frac{B}{z - 0.58} + \frac{C}{z - 0.88} \right)$
+
+Residuos por
+Heaviside:
+
+Residuo A
+(en z = 1):
+
+$A = \left.\frac{z + 1.4332}{(z - 0.58)(z - 0.88)}\right\vert_{z=1}$
+
+$A = \frac{2.4332}{(0.42)(0.12)} = \frac{2.4332}{0.0504}$
+
+$A = 48.2778$
+
+Residuo B
+(en z = 0.58):
+
+$B = \left.\frac{z + 1.4332}{(z - 1)(z - 0.88)}\right\vert_{z=0.58}$
+
+$B = \frac{2.0132}{(-0.42)(-0.30)} = \frac{2.0132}{0.1260}$
+
+$B = 15.9778$
+
+Residuo C
+(en z = 0.88):
+
+$C = \left.\frac{z + 1.4332}{(z - 1)(z - 0.58)}\right\vert_{z=0.88}$
+
+$C = \frac{2.3132}{(-0.12)(0.30)} = \frac{2.3132}{-0.0360}$
+
+$C = -64.2556$
+
+Recuperamos la
+salida:
+
+$Y(z) = K_0 \left( \frac{48.2778 z}{z - 1} + \frac{15.9778 z}{z - 0.58} - \frac{64.2556 z}{z - 0.88} \right)$
+
+Antitransformada
+por tablas:
+
+$\mathcal{Z}^{-1}\left\{\frac{z}{z - p}\right\} = p^k$
+
+Respuesta
+temporal para
+todo entero k
+no negativo:
+
+$y(k) = K_0 [ 48.2778 + 15.9778(0.58)^k - 64.2556(0.88)^k ]$
+
+En tiempo:
+
+$t = k T = 0.1 k\ \mathrm{s}$
+
+Comprobación
+de valores:
+
+Para k = 0
+(T.V. Inicial):
+
+$y(0) = K_0 (48.2778 + 15.9778 - 64.2556) = 0$
+
+Para k tendiendo
+a infinito
+(T.V. Final):
+
+$y(\infty) = 48.2778 K_0 = K_0 G(1)$
+
+Exacto.
+
+## Apartado c)
+
+Con controlador
+proporcional de
+ganancia K:
+
+$L(z) = K \frac{z + 1.4332}{(z - 0.58)(z - 0.88)}$
+
+Ecuación
+característica:
+
+$1 + L(z) = 0$
+
+$P(z) = z^2 + (K - 1.46)z + (0.5104 + 1.4332 K) = 0$
+
+Polinomio mónico
+de 2º orden:
+
+$a_2 = 1$
+
+$a_1 = K - 1.46$
+
+$a_0 = 0.5104 + 1.4332 K$
+
+Criterio de
+Jury:
+
+1) Condición en
+la unidad:
+
+$P(1) > 0$
+
+$1 + (K - 1.46) + (0.5104 + 1.4332 K) > 0$
+
+$2.4332 K + 0.0504 > 0$
+
+$K > -0.0207$
+
+1) Condición en
+menos uno:
+
+$P(-1) > 0$
+
+$1 - (K - 1.46) + (0.5104 + 1.4332 K) > 0$
+
+$0.4332 K + 2.9704 > 0$
+
+$K > -6.8569$
+
+1) Condición de
+módulo:
+
+$\vert{}a_0\vert{} < 1$
+
+$-1 < 0.5104 + 1.4332 K < 1$
+
+Cota inferior:
+
+$1.4332 K > -1.5104$
+
+$K > -1.0539$
+
+Cota superior:
+
+$1.4332 K < 0.4896$
+
+$K < 0.3416$
+
+Rango de
+estabilidad
+total (K real):
+
+$-0.0207 < K < 0.3416$
+
+Rango físico
+habitual (K no
+negativa):
+
+$0 \le K < 0.3416$
+
+Con la ganancia
+dada de planta:
+
+$-0.0207 < K K_0 < 0.3416$
+
+## Apartado d)
+
+Teoría:
+Factor de
+amortiguamiento
+unidad:
+
+$\zeta = 1$
+
+corresponde a un
+polo doble real
+positivo en el
+círculo unidad:
+
+$z_{1,2} = e^{-\omega_n T} \in (0,\ 1)$
+
+con ángulo:
+
+$\theta = 0$
+
+Condición de
+raíz doble:
+discriminante
+nulo en P(z):
+
+$\Delta(K) = a_1^2 - 4 a_2 a_0 = 0$
+
+$(K - 1.46)^2 - 4(0.5104 + 1.4332 K) = 0$
+
+$K^2 - 2.92 K + 2.1316 - 2.0416 - 5.7328 K = 0$
+
+$K^2 - 8.6528 K + 0.0900 = 0$
+
+Fórmula
+cuadrática:
+
+$K = \frac{8.6528 \pm \sqrt{74.5107}}{2}$
+
+$K = \frac{8.6528 \pm 8.6320}{2}$
+
+Raíz 1 (punto
+de ruptura):
+
+$K_{r1} = \frac{0.0208}{2} = 0.0104$
+
+Polo doble:
+
+$z_{r1} = \frac{1.46 - 0.0104}{2} = 0.7248$
+
+Raíz 2 (punto
+de llegada):
+
+$K_{r2} = \frac{17.2848}{2} = 8.6424$
+
+Polo doble:
+
+$z_{r2} = \frac{1.46 - 8.6424}{2} = -3.5912$
+
+Descarte de la
+segunda raíz:
+
+1) Es inestable:
+
+$8.6424 > 0.3416$
+
+$\vert{}z_{r2}\vert{} = 3.5912 > 1$
+
+2) No tiene
+amortiguamiento
+unidad: al ser
+real negativo,
+su ángulo es:
+
+$\theta = \pi$
+
+$\zeta = \frac{-\ln(3.5912)}{\sqrt{[\ln(3.5912)]^2 + \pi^2}} \approx -0.38 \neq 1$
+
+Para el tramo:
+
+$0 \le K \le 0.0104$
+
+ambos polos son
+reales en el
+intervalo:
+
+$[0.58,\ 0.88]$
+
+siendo el
+sistema
+sobreamortiguado
+para:
+
+$K < 0.0104$
+
+El mayor valor
+de ganancia con
+amortiguamiento
+unidad es:
+
+$K = 0.0104$
+
+Polo doble:
+
+$z_{1,2} = 0.7248$
+
+## Apartado e)
+
+Teoría:
+Teorema de
+Shannon:
+Para muestrear
+sin aliasing se
+debe cumplir:
+
+$\omega_s > 2 \omega_{\max}$
+
+En control se
+recomienda:
+
+$\omega_s \ge 10\,\omega_n$
+
+1. Muestreo:
+
+$T = 0.1\ \mathrm{s}$
+
+Frecuencia de
+muestreo:
+
+$\omega_s = \frac{2\pi}{0.1} = 20\pi \approx 62.83\ \mathrm{rad/s}$
+
+Frecuencia de
+Nyquist:
+
+$\omega_N = \frac{\omega_s}{2} \approx 31.42\ \mathrm{rad/s}$
+
+2. Sistema d):
+Del polo doble:
+
+$z_{1,2} = 0.7248$
+
+Ángulo nulo:
+
+$\theta = 0$
+
+$\omega_d = 0\ \mathrm{rad/s}$
+
+Frecuencia
+natural:
+
+$r = e^{-\omega_n T}$
+
+$\omega_n = -\frac{\ln(0.7248)}{0.1} = 3.219\ \mathrm{rad/s}$
+
+Ancho de banda:
+
+$\omega_{BW} \approx 2.072\ \mathrm{rad/s}$
+
+3. Evaluación:
+
+Cociente con la
+frecuencia
+natural:
+
+$\frac{\omega_s}{\omega_n} = \frac{62.83}{3.219} \approx 19.52 \gg 2$
+
+Cociente con
+ancho de banda:
+
+$\frac{\omega_s}{\omega_{BW}} = \frac{62.83}{2.072} \approx 30.3 \gg 2$
+
+Conclusión:
+El diseño d)
+SATISFACE con
+amplia holgura
+el Teorema de
+Shannon. Al
+tener casi 20
+muestras por
+ciclo de su
+frecuencia
+natural, no
+existe riesgo de
+aliasing y se
+garantiza una
+excelente
+fidelidad
+temporal.
+
+---
+
+<a name="9"></a>
+
+## Problema 9
+
+**Enunciado:**
+
+9. (3.5p)
+Utilizando el
+método del
+lugar de las
+raíces,
+diseñar un
+controlador con
+un cero, un polo
+y una ganancia
+de forma que la
+planta:
+
+$G(z) = \frac{1}{z(z - 0.5)}$
+
+, muestreada
+cada T=0.1 seg,
+cumpla las
+siguientes
+especifica-
+ciones:
+
+- Siga
+referencias
+
+- Rechace
+perturbaciones
+
+- Sus polos
+dominantes en
+lazo cerrado
+tengan un factor
+de amortiguam.
+de 0.6 y su
+frecuencia
+asociada sea una
+quinceava parte
+de la de
+muestreo.
+
+¿Qué tiempo de
+asentamiento
+tiene el sistema
+en lazo cerrado
+con este
+controlador?
+
+¿Cuáles son los
+polos en lazo
+cerrado del
+sistema?
+
+---
+
+## Apartado a)
+
+Diseño mediante
+el Lugar de las
+Raíces (LdR).
+
+### 1. Planta
+
+Función de lazo
+abierto de la
+planta:
+
+$G(z) = \frac{1}{z(z - 0.5)}$
+
+Polos de planta:
+Polo en:
+
+$z = 0$
+
+Polo en:
+
+$z = 0.5$
+
+Al no poseer
+polos en la
+unidad, es una
+planta de
+tipo 0.
+
+Estructura del
+controlador:
+
+$C(z) = K \frac{z - a}{z - b}$
+
+### 2. Polo b
+
+Teoría:
+Principio del
+Modelo Interno.
+Para seguimiento
+de referencias
+escalón y
+rechazo total de
+perturbaciones
+escalón, el lazo
+abierto debe ser
+de tipo 1.
+
+Un integrador
+discreto aporta
+un polo en:
+
+$z = 1$
+
+Por tanto:
+
+$b = 1$
+
+El controlador
+es un PI
+discreto:
+
+$C(z) = K \frac{z - a}{z - 1}$
+
+Demostración de
+error nulo:
+Referencia
+escalón:
+
+$R(z) = \frac{z}{z - 1}$
+
+$e_{ss} = \lim_{z \to 1} (z - 1) \frac{R(z)}{1 + C(z)G(z)}$
+
+$e_{ss} = \lim_{z \to 1} \frac{z}{1 + C(z)G(z)}$
+
+Al existir el
+polo integrador:
+
+$\lim_{z \to 1} C(z)G(z) = \infty$
+
+$e_{ss} = 0$
+
+Perturbación
+escalón en la
+entrada de la
+planta:
+
+$D(z) = \frac{z}{z - 1}$
+
+$y_{ss} = \lim_{z \to 1} \frac{z G(z)}{1 + C(z)G(z)}$
+
+Como la planta
+en la unidad es
+finita:
+
+$G(1) = \frac{1}{1(1 - 0.5)} = 2$
+
+y el divisor
+tiende a
+infinito:
+
+$y_{ss} = 0$
+
+Se satisfacen
+ambos requisitos
+de régimen
+permanente.
+
+### 3. Polo zd
+
+Teoría:
+Mapeo continuo-
+discreto:
+
+$z = e^{s T}$
+
+Polos patrón de
+2º orden:
+
+$s_{1,2} = -\sigma \pm j \omega_d$
+
+$\sigma = \zeta \omega_n$
+
+$\omega_d = \omega_n \sqrt{1 - \zeta^2}$
+
+En coordenadas
+polares en z:
+
+$r = e^{-\sigma T}$
+
+$\theta = \omega_d T$
+
+Datos de diseño:
+
+$T = 0.1\ \mathrm{s}$
+
+$\zeta = 0.6$
+
+Frecuencia de
+muestreo:
+
+$\omega_s = \frac{2\pi}{T} = \frac{2\pi}{0.1}$
+
+$\omega_s = 20\pi \approx 62.8319\ \mathrm{rad/s}$
+
+Frecuencia
+asociada
+(amortiguada):
+
+$\omega_d = \frac{\omega_s}{15} = \frac{20\pi}{15}$
+
+$\omega_d = \frac{4\pi}{3} \approx 4.1888\ \mathrm{rad/s}$
+
+Factor radical:
+
+$\sqrt{1 - \zeta^2} = \sqrt{1 - 0.6^2}$
+
+$\sqrt{1 - 0.36} = \sqrt{0.64} = 0.8$
+
+Frecuencia
+natural:
+
+$\omega_n = \frac{\omega_d}{\sqrt{1 - \zeta^2}}$
+
+$\omega_n = \frac{4\pi / 3}{0.8} = \frac{5\pi}{3}$
+
+$\omega_n \approx 5.2360\ \mathrm{rad/s}$
+
+Atenuación:
+
+$\sigma = \zeta \omega_n = 0.6 \cdot \frac{5\pi}{3}$
+
+$\sigma = \pi \approx 3.1416\ \mathrm{s^{-1}}$
+
+Ángulo en z:
+
+$\theta = \omega_d T = \frac{4\pi}{3} \cdot 0.1$
+
+$\theta = \frac{2\pi}{15}\ \mathrm{rad} = 24^\circ$
+
+Módulo en z:
+
+$r = e^{-\sigma T} = e^{-\pi \cdot 0.1}$
+
+$r = e^{-0.31416} \approx 0.7304$
+
+Coordenadas
+cartesianas:
+
+$x_d = r \cos(24^\circ)$
+
+$x_d = 0.73040 \cdot 0.91355 = 0.6673$
+
+$y_d = r \sin(24^\circ)$
+
+$y_d = 0.73040 \cdot 0.40674 = 0.2971$
+
+Polo deseado:
+
+$z_d = 0.6673 + j\,0.2971$
+
+### 4. Cero a
+
+Función de lazo
+abierto:
+
+$L(z) = C(z) G(z)$
+
+$L(z) = K \frac{z - a}{z(z - 0.5)(z - 1)}$
+
+Teoría:
+Condición de
+fase del LdR
+directo:
+
+$\phi_z - \sum \phi_p = -180^\circ$
+
+Ángulo desde
+polo en 0:
+
+$\phi_{p0} = \arctan\left(\frac{0.2971}{0.6673}\right) = 24.00^\circ$
+
+Ángulo desde
+polo en 0.5:
+
+$z_d - 0.5 = 0.1673 + j\,0.2971$
+
+$\phi_{p0.5} = \arctan\left(\frac{0.2971}{0.1673}\right) = 60.62^\circ$
+
+Ángulo desde
+polo en 1:
+
+$z_d - 1 = -0.3327 + j\,0.2971$
+
+En el segundo
+cuadrante:
+
+$\phi_{p1} = 180^\circ - \arctan\left(\frac{0.2971}{0.3327}\right)$
+
+$\phi_{p1} = 180^\circ - 41.76^\circ = 138.24^\circ$
+
+Suma de ángulos
+de los polos:
+
+$\sum \phi_p = 24.00^\circ + 60.62^\circ + 138.24^\circ$
+
+$\sum \phi_p = 222.86^\circ$
+
+Ángulo aportado
+por el cero:
+
+$\phi_z = 222.86^\circ - 180^\circ = 42.86^\circ$
+
+Posición del
+cero real:
+
+$\tan(\phi_z) = \frac{y_d}{x_d - a}$
+
+$a = x_d - \frac{y_d}{\tan(\phi_z)}$
+
+$\tan(42.86^\circ) \approx 0.9280$
+
+$a = 0.6673 - \frac{0.2971}{0.9280}$
+
+$a = 0.6673 - 0.3201 = 0.3471$
+
+### 5. Ganancia
+
+Teoría:
+Condición de
+módulo en:
+
+$z_d$
+
+$\vert{}L(z_d)\vert{} = 1$
+
+$K = \frac{\vert{}z_d\vert{} \vert{}z_d - 0.5\vert{} \vert{}z_d - 1\vert{}}{\vert{}z_d - a\vert{}}$
+
+Módulos:
+Al origen:
+
+$\vert{}z_d\vert{} = r = 0.7304$
+
+Al polo 0.5:
+
+$\vert{}z_d - 0.5\vert{} = \sqrt{0.1673^2 + 0.2971^2} = 0.3409$
+
+Al polo 1:
+
+$\vert{}z_d - 1\vert{} = \sqrt{(-0.3327)^2 + 0.2971^2} = 0.4461$
+
+Al cero a:
+
+$\vert{}z_d - a\vert{} = \sqrt{0.3201^2 + 0.2971^2} = 0.4367$
+
+Sustituyendo:
+
+$K = \frac{0.73040 \cdot 0.34093 \cdot 0.44607}{0.43674}$
+
+$K = \frac{0.11108}{0.43674} = 0.2543$
+
+Controlador
+diseñado:
+
+$C(z) = 0.2543 \frac{z - 0.3471}{z - 1}$
+
+En diferencias:
+
+$u(k) = u(k-1) + 0.2543e(k) - 0.0883e(k-1)$
+
+Trazado LdR:
+Tramos en el eje
+real:
+
+$[0.5,\ 1]$
+
+$[0,\ 0.3471]$
+
+Asíntotas (2):
+
+$\pm 90^\circ$
+
+Centroide:
+
+$\sigma_a = \frac{0 + 0.5 + 1 - 0.3471}{3 - 1}$
+
+$\sigma_a \approx 0.5764$
+
+## Apartado b)
+
+Polos en lazo
+cerrado del
+sistema.
+
+Teoría:
+Ecuación
+característica:
+
+$1 + C(z)G(z) = 0$
+
+$z(z - 0.5)(z - 1) + K(z - a) = 0$
+
+Expandiendo el
+producto de los
+polos:
+
+$z(z^2 - 1.5 z + 0.5) = z^3 - 1.5 z^2 + 0.5 z$
+
+Términos del
+controlador:
+
+$K = 0.2543$
+
+$K a = 0.25433 \cdot 0.34713 = 0.0883$
+
+Polinomio
+característico:
+
+$P(z) = z^3 - 1.5 z^2 + 0.7543 z - 0.0883 = 0$
+
+Factorización
+con el par
+dominante:
+
+$Q(z) = (z - z_d)(z - z_d^*)$
+
+$Q(z) = z^2 - 2 x_d z + r^2$
+
+$2 x_d = 2(0.6673) = 1.3345$
+
+$r^2 = 0.7304^2 = 0.5335$
+
+$Q(z) = z^2 - 1.3345 z + 0.5335$
+
+Factorizando:
+
+$P(z) = (z^2 - 1.3345 z + 0.5335)(z - z_3)$
+
+Por Cardano-
+Vieta (suma de
+raíces):
+
+$1.3345 + z_3 = 1.5$
+
+$z_3 = 1.5 - 1.3345 = 0.1655$
+
+Comprobación de
+término indep.:
+
+$-0.5335 \cdot 0.1655 = -0.0883$
+
+Exacto.
+
+Polos en lazo
+cerrado:
+
+$z_{1,2} = 0.6673 \pm j\,0.2971$
+
+$z_3 = 0.1655$
+
+Estabilidad:
+Todos dentro del
+círculo unidad:
+
+$\vert{}z_{1,2}\vert{} = 0.7304 < 1$
+
+$\vert{}z_3\vert{} = 0.1655 < 1$
+
+Lazo cerrado
+estable.
+
+Comprobación de
+dominancia:
+Atenuación del
+polo real:
+
+$z_3$
+
+$\sigma_3 = -\frac{\ln(0.1655)}{0.1} = 17.99\ \mathrm{s^{-1}}$
+
+Atenuación del
+par complejo:
+
+$\sigma_{1,2} = \pi \approx 3.1416\ \mathrm{s^{-1}}$
+
+Cociente:
+
+$\frac{\sigma_3}{\sigma_{1,2}} = \frac{17.99}{3.1416} = 5.73 > 5$
+
+El polo real es
+casi 6 veces más
+rápido. Se
+confirma la
+dominancia del
+par complejo.
+
+## Apartado c)
+
+Tiempo de
+asentamiento
+en lazo cerrado.
+
+Teoría:
+Bajo la
+aproximación de
+polos dominantes
+complejos, la
+envolvente del
+transitorio
+decae como:
+
+$e^{-\sigma t}$
+
+con:
+
+$\sigma = \zeta \omega_n = \pi \approx 3.1416\ \mathrm{s^{-1}}$
+
+Constante de
+tiempo
+dominante:
+
+$\tau = \frac{1}{\sigma} = \frac{1}{\pi} \approx 0.3183\ \mathrm{s}$
+
+Criterio del 2%:
+
+$t_s(2\%) \approx \frac{4}{\sigma}$
+
+$t_s(2\%) \approx \frac{4}{\pi} \approx 1.27\ \mathrm{s}$
+
+En muestras:
+
+$k_s(2\%) = \frac{1.273}{0.1} \approx 13\ \mathrm{muestras}$
+
+Criterio del 5%:
+
+$t_s(5\%) \approx \frac{3}{\sigma}$
+
+$t_s(5\%) \approx \frac{3}{\pi} \approx 0.95\ \mathrm{s}$
+
+En muestras:
+
+$k_s(5\%) = \frac{0.955}{0.1} \approx 10\ \mathrm{muestras}$
+
+Efecto del cero:
+El cero del
+controlador en:
+
+$z = 0.3471$
+
+tiene atenuación
+equivalente:
+
+$\sigma_z = -\frac{\ln(0.3471)}{0.1} = 10.58\ \mathrm{s^{-1}}$
+
+$\sigma_z > 3 \sigma$
+
+Al ser más de 3
+veces más rápido
+que la dinámica
+dominante, su
+efecto sobre el
+tiempo de
+asentamiento es
+despreciable
+(solo produce un
+leve aumento en
+el sobreimpulso
+inicial).
+
+Simulación del
+escalón completo
+(sobreimpulso
+del 10.67%):
+
+$t_{s,\mathrm{sim}}(2\%) = 1.20\ \mathrm{s}$
+
+$t_{s,\mathrm{sim}}(5\%) = 1.10\ \mathrm{s}$
+
+---
+
+<a id="10"></a>
+
+## Problema 10
+
+**Enunciado:**
+
+10.(4p)
+El diagrama de
+bloques muestra
+un sistema de
+control
+discreto, con
+periodo de
+muestreo:
+
+$T = 0.1\ \mathrm{seg}$
+
+. Diagrama de
+bloques (lazo
+cerrado con
+realimentación
+unitaria
+negativa):
+
+- Entrada
+muestreada:
+
+$r(kT)$
+
+(signo + en el
+sumador).
+
+- Error discreto
+a la salida del
+sumador:
+
+$e(kT)$
+
+- Bloque
+CONTROLADOR:
+
+$G_c(z)$
+
+con salida:
+
+$u(kT)$
+
+- Bloque ZOH
+(conversor D-A):
+
+$G_o(s)$
+
+con salida
+continua:
+
+$u(t)$
+
+- Bloque
+PROCESO:
+
+$G_p(s)$
+
+con salida
+continua:
+
+$y(t)$
+
+- Realimenta-
+ción negativa:
+muestreador A-D
+de periodo T que
+toma la salida
+y devuelve:
+
+$y(kT)$
+
+(signo - en el
+sumador).
+
+a) Sabiendo que
+la respuesta del
+proceso y(kT) en
+lazo abierto a
+una entrada
+escalón unitario
+en u(kT) viene
+descrita por la
+siguiente
+expresión:
+
+$y(k) = 0.5\left(1 - 0.8097^k\right)$
+
+siendo k un
+número entero
+que representa
+los instantes de
+muestreo,
+obtener la
+función de
+transferencia:
+
+$G(z) = \frac{Y(z)}{U(z)}$
+
+b) Sabiendo que
+el controlador
+viene descrito
+por la siguiente
+función de
+transferencia:
+
+$G(z) = 1 + \frac{0.1 z}{z - 1}$
+
+determinar los
+errores
+estacionarios
+para entrada
+escalón y rampa.
+
+---
+
+## Apartado a)
+
+### 1. Teoría
+
+La función de
+transferencia
+discreta del
+proceso con ZOH
+es el cociente
+de las
+Transformadas Z
+de salida y
+entrada:
+
+$G(z) = \frac{Y(z)}{U(z)}$
+
+Propiedades y
+pares de la
+Transformada Z:
+Linealidad:
+
+$\mathcal{Z}\{a f(k) + b g(k)\} = a F(z) + b G(z)$
+
+Escalón
+unitario:
+
+$\mathcal{Z}\{1\} = \frac{z}{z - 1}$
+
+Exponencial:
+
+$\mathcal{Z}\{a^k\} = \frac{z}{z - a}$
+
+### 2. Entrada
+
+Entrada escalón
+unitario:
+
+$u(k) = 1,\quad k \ge 0$
+
+Transformada Z:
+
+$U(z) = \frac{z}{z - 1}$
+
+### 3. Salida
+
+Respuesta
+temporal dada:
+
+$y(k) = 0.5\left(1 - 0.8097^k\right)$
+
+Desarrollando:
+
+$y(k) = 0.5 - 0.5(0.8097)^k$
+
+Transformada Z:
+
+$Y(z) = 0.5\frac{z}{z - 1} - 0.5\frac{z}{z - 0.8097}$
+
+Factor común:
+
+$Y(z) = 0.5 z \left[ \frac{1}{z - 1} - \frac{1}{z - 0.8097} \right]$
+
+Común
+denominador:
+
+$Y(z) = 0.5 z \frac{(z - 0.8097) - (z - 1)}{(z - 1)(z - 0.8097)}$
+
+Operando el
+numerador:
+
+$z - 0.8097 - z + 1 = 0.1903$
+
+Producto:
+
+$0.5 \cdot 0.1903 = 0.09515$
+
+Transformada Z
+de la salida:
+
+$Y(z) = \frac{0.09515 z}{(z - 1)(z - 0.8097)}$
+
+### 4. Planta
+
+Cociente de
+transferencia:
+
+$G(z) = \frac{Y(z)}{U(z)}$
+
+$G(z) = \frac{\frac{0.09515 z}{(z - 1)(z - 0.8097)}}{\frac{z}{z - 1}}$
+
+Multiplicando
+por la inversa:
+
+$G(z) = \frac{0.09515 z}{(z - 1)(z - 0.8097)} \cdot \frac{z - 1}{z}$
+
+Cancelando
+factores
+comunes:
+
+$G(z) = \frac{0.09515}{z - 0.8097}$
+
+Forma en
+potencias
+negativas:
+
+$G(z) = \frac{0.09515 z^{-1}}{1 - 0.8097 z^{-1}}$
+
+### 5. Chequeo
+
+Valor inicial
+(k = 0):
+
+$y(0) = \lim_{z \to \infty} Y(z) = 0$
+
+Fórmula dada:
+
+$0.5(1 - 0.8097^0) = 0$
+
+Valor final:
+
+$y(\infty) = \lim_{z \to 1} (z - 1) Y(z)$
+
+$y(\infty) = G(1) = \frac{0.09515}{1 - 0.8097} = 0.5$
+
+Fórmula dada:
+
+$\lim_{k \to \infty} y(k) = 0.5$
+
+Exacto.
+
+## Apartado b)
+
+### 1. Lazo
+
+Controlador dado
+en el examen:
+
+$G_c(z) = 1 + \frac{0.1 z}{z - 1}$
+
+Reducción a una
+fracción común:
+
+$G_c(z) = \frac{(z - 1) + 0.1 z}{z - 1}$
+
+$G_c(z) = \frac{1.1 z - 1}{z - 1}$
+
+Controlador PI
+discreto con un
+polo integrador
+en la unidad.
+
+Función en lazo
+abierto:
+
+$L(z) = G_c(z) G(z)$
+
+$L(z) = \frac{1.1 z - 1}{z - 1} \cdot \frac{0.09515}{z - 0.8097}$
+
+$L(z) = \frac{0.09515(1.1 z - 1)}{(z - 1)(z - 0.8097)}$
+
+Posee un único
+polo en:
+
+$z = 1$
+
+sin cancelación:
+el lazo abierto
+es de tipo 1.
+
+### 2. Jury
+
+Teoría:
+El Teorema del
+Valor Final
+exige que el
+lazo cerrado
+sea BIBO
+estable.
+
+Ecuación
+característica:
+
+$1 + L(z) = 0$
+
+$(z - 1)(z - 0.8097) + 0.09515(1.1 z - 1) = 0$
+
+Primer producto:
+
+$(z - 1)(z - 0.8097) = z^2 - 1.8097 z + 0.8097$
+
+Segundo término:
+
+$0.09515(1.1 z - 1) = 0.104665 z - 0.09515$
+
+Polinomio
+característico:
+
+$P(z) = z^2 - 1.705035 z + 0.71455 = 0$
+
+Coeficientes:
+
+$a_2 = 1$
+
+$a_1 = -1.705035$
+
+$a_0 = 0.71455$
+
+Criterio de
+Jury de orden 2:
+
+1) Condición en
+la unidad:
+
+$P(1) = 1 - 1.705035 + 0.71455$
+
+$P(1) = 0.009515 > 0$
+
+2) Condición en
+menos uno:
+
+$P(-1) = 1 + 1.705035 + 0.71455$
+
+$P(-1) = 3.419585 > 0$
+
+3) Condición de
+módulo:
+
+$\vert{}a_0\vert{} = 0.71455 < 1$
+
+Polos en lazo
+cerrado:
+
+$z_1 \approx 0.9631$
+
+$z_2 \approx 0.7419$
+
+El sistema en
+lazo cerrado es
+BIBO estable.
+
+### 3. Escalón
+
+Teoría:
+Señal de error
+en lazo cerrado:
+
+$E(z) = \frac{R(z)}{1 + L(z)}$
+
+Por el Teorema
+del Valor Final:
+
+$e_{ss} = \lim_{z \to 1} (z - 1) E(z)$
+
+Para escalón
+unitario:
+
+$R(z) = \frac{z}{z - 1}$
+
+$e_{ss,\mathrm{esc}} = \lim_{z \to 1} \frac{z}{1 + L(z)} = \frac{1}{1 + K_p}$
+
+Constante de
+error estático
+de posición:
+
+$K_p = \lim_{z \to 1} L(z)$
+
+$K_p = \lim_{z \to 1} \frac{0.09515(1.1 z - 1)}{(z - 1)(z - 0.8097)}$
+
+Numerador en la
+unidad:
+
+$0.09515(0.1) = 0.009515$
+
+Denominador en
+la unidad:
+
+$0 \cdot 0.1903 = 0$
+
+Por tanto:
+
+$K_p = \infty$
+
+Error
+estacionario
+ante escalón:
+
+$e_{ss,\mathrm{esc}} = \frac{1}{1 + \infty} = 0$
+
+### 4. Rampa
+
+Para la rampa
+muestreada cada
+0.1 segundos:
+
+$r(kT) = k T,\quad k \ge 0$
+
+$T = 0.1\ \mathrm{s}$
+
+Transformada Z:
+
+$R(z) = \frac{T z}{(z - 1)^2}$
+
+Por el Teorema
+del Valor Final:
+
+$e_{ss,\mathrm{ram}} = \lim_{z \to 1} (z - 1) \frac{R(z)}{1 + L(z)}$
+
+$e_{ss,\mathrm{ram}} = \lim_{z \to 1} \frac{T z}{(z - 1) + (z - 1)L(z)}$
+
+$e_{ss,\mathrm{ram}} = \frac{T}{\lim_{z \to 1} (z - 1) L(z)} = \frac{1}{K_v}$
+
+Constante de
+velocidad:
+
+$K_v = \frac{1}{T} \lim_{z \to 1} (z - 1) L(z)$
+
+Límite:
+
+$\lim_{z \to 1} (z - 1) L(z) = \lim_{z \to 1} \frac{0.09515(1.1 z - 1)}{z - 0.8097}$
+
+$\lim_{z \to 1} (z - 1) L(z) = \frac{0.009515}{0.1903} = 0.05$
+
+Constante
+estática de
+velocidad:
+
+$K_v = \frac{0.05}{0.1} = 0.5\ \mathrm{s^{-1}}$
+
+Error
+estacionario
+ante rampa
+unitaria:
+
+$e_{ss,\mathrm{ram}} = \frac{1}{K_v} = \frac{1}{0.5} = 2$
+
+Nota sobre
+convención:
+Si la rampa es
+en muestras k:
+
+$r(k) = k$
+
+$R(z) = \frac{z}{(z - 1)^2}$
+
+el error es:
+
+$e_{ss} = \frac{1}{0.05} = 20$
+
+El valor físico
+con el periodo:
+
+$T = 0.1\ \mathrm{s}$
+
+es:
+
+$e_{ss,\mathrm{ram}} = 2$
+
+---
+
+<a id="11"></a>
+
+## Problema 11
+
+**Enunciado:**
+
+11.(3.5p)
+Un proceso
+discretizado con
+T=0.1 segundos
+tiene la
+siguiente
+función de
+transferencia.
+
+$G(z) = \frac{0.09516}{z - 0.9048}$
+
+Se va a emplear
+un algoritmo de
+control digital,
+que tiene la
+siguiente
+ecuación en
+diferencias:
+
+$u(k) = A \cdot u(k - 1) + K \cdot e(k) + K \cdot B \cdot e(k - 1)$
+
+donde e es la
+señal de error y
+u la salida del
+controlador.
+
+a) Obtenga K, A
+y B, sabiendo
+que:
+
+- Se quiere que
+el sistema en
+lazo cerrado
+siga
+referencias y
+rechace
+perturbaciones.
+
+- B está entre 0
+y 1.
+
+- En lazo
+cerrado, si se
+va aumentando
+progresivamente
+el valor de K,
+se observa que
+empieza a
+oscilar de
+manera
+indefinida con
+K=2.
+
+- Se quiere que
+el error en
+velocidad sea
+del 10 %.
+
+b) ¿Qué margen
+de ganancia
+tiene para ese
+valor de K?.
+
+---
+
+## Apartado a)
+
+### 1. Control
+
+Teoría:
+Aplicando la
+Transformada Z
+con condiciones
+iniciales nulas
+y la propiedad
+del retardo:
+
+$\mathcal{Z}\{f(k - 1)\} = z^{-1} F(z)$
+
+a la ecuación:
+
+$u(k) = A u(k - 1) + K e(k) + K B e(k - 1)$
+
+resulta:
+
+$U(z) = A z^{-1} U(z) + K (1 + B z^{-1}) E(z)$
+
+$U(z)(1 - A z^{-1}) = K (1 + B z^{-1}) E(z)$
+
+Función de
+transferencia:
+
+$G_c(z) = \frac{U(z)}{E(z)} = K \frac{1 + B z^{-1}}{1 - A z^{-1}}$
+
+En potencias
+positivas de z:
+
+$G_c(z) = K \frac{z + B}{z - A}$
+
+### 2. Valor A
+
+Planta discreta:
+
+$G(z) = \frac{0.09516}{z - 0.9048}$
+
+Polo de planta:
+
+$z = 0.9048$
+
+Al no poseer
+polos en la
+unidad, es una
+planta tipo 0.
+
+Teoría:
+Principio del
+Modelo Interno.
+Para seguir
+referencias
+escalón y
+rechazar
+perturbaciones
+escalón en
+régimen
+permanente con
+error nulo, el
+controlador debe
+aportar acción
+integral (polo
+en la unidad):
+
+$A = 1$
+
+Controlador PI:
+
+$G_c(z) = K \frac{z + B}{z - 1}$
+
+Como el cero es:
+
+$z_0 = -B$
+
+con B en (0, 1):
+
+$-B \neq 1$
+
+no hay
+cancelación del
+integrador.
+
+Lazo abierto:
+
+$L(z) = G_c(z) G(z)$
+
+$L(z) = \frac{0.09516 K (z + B)}{(z - 1)(z - 0.9048)}$
+
+Es de tipo 1.
+
+Verificación de
+régimen
+permanente:
+
+Referencia
+escalón:
+
+$R(z) = \frac{z}{z - 1}$
+
+$e_{ss} = \lim_{z \to 1} (z - 1) \frac{R(z)}{1 + L(z)} = 0$
+
+pues:
+
+$\lim_{z \to 1} L(z) = \infty$
+
+Perturbación en
+la planta:
+
+$D(z) = \frac{z}{z - 1}$
+
+$y_{ss} = \lim_{z \to 1} \frac{z G(z)}{1 + L(z)} = 0$
+
+pues en z = 1:
+
+$G(1) = \frac{0.09516}{1 - 0.9048} = 0.9996$
+
+es finita.
+
+Queda fijado:
+
+$A = 1$
+
+### 3. Valor B
+
+Teoría:
+La oscilación
+indefinida
+ocurre cuando un
+par de polos en
+lazo cerrado
+cruza el círculo
+unidad:
+
+$\vert{}z\vert{} = 1$
+
+Ecuación
+característica:
+
+$1 + L(z) = 0$
+
+$(z - 1)(z - 0.9048) + 0.09516 K (z + B) = 0$
+
+Producto del
+denominador:
+
+$(z - 1)(z - 0.9048) = z^2 - 1.9048 z + 0.9048$
+
+Polinomio
+característico:
+
+$P(z) = z^2 + a_1 z + a_0 = 0$
+
+Coeficientes:
+
+$a_2 = 1$
+
+$a_1 = 0.09516 K - 1.9048$
+
+$a_0 = 0.9048 + 0.09516 K B$
+
+Criterio de
+Jury de orden 2:
+
+1) Condición en
+la unidad:
+
+$P(1) = 0.09516 K (1 + B) > 0$
+
+Como B > 0:
+
+$K > 0$
+
+2) Condición en
+menos uno:
+
+$P(-1) = 3.8096 - 0.09516 K (1 - B) > 0$
+
+$K < \frac{3.8096}{0.09516 (1 - B)} > 40$
+
+No es activa en
+K = 2.
+
+3) Condición de
+módulo:
+
+$\vert{}a_0\vert{} < 1$
+
+$0.9048 + 0.09516 K B < 1$
+
+$0.09516 K B < 1 - 0.9048$
+
+$0.09516 K B < 0.0952$
+
+$K < \frac{0.0952}{0.09516 B}$
+
+Límite de
+estabilidad en
+ganancia
+crítica:
+
+$K_{\mathrm{cr}} = 2$
+
+$0.09516(2) B = 0.0952$
+
+$0.19032 B = 0.0952$
+
+$B = \frac{0.0952}{0.19032} \approx 0.5002$
+
+Comprobación de
+rango:
+
+$0 < 0.5002 < 1$
+
+(Si la planta
+procede de la
+discretización
+exacta:
+$B = 0.5$
+).
+
+### 4. Valor K
+
+Requisito:
+Error de
+velocidad igual
+al 10 %:
+
+$e_v = 0.1$
+
+Teoría:
+Error en
+régimen
+permanente ante
+rampa unitaria
+con periodo T:
+
+$r(kT) = k T$
+
+$T = 0.1\ \mathrm{s}$
+
+$R(z) = \frac{T z}{(z - 1)^2}$
+
+Por el Teorema
+del Valor Final:
+
+$e_v = \frac{T}{\lim_{z \to 1} (z - 1) L(z)} = \frac{1}{K_v}$
+
+Constante de
+velocidad:
+
+$K_v = \frac{1}{T} \lim_{z \to 1} (z - 1) L(z)$
+
+Límite:
+
+$\lim_{z \to 1} (z - 1) L(z) = \lim_{z \to 1} \frac{0.09516 K (z + B)}{z - 0.9048}$
+
+Sustituyendo:
+
+$\lim_{z \to 1} (z - 1) L(z) = \frac{0.09516 K (1 + 0.5002)}{1 - 0.9048}$
+
+$\lim_{z \to 1} (z - 1) L(z) = \frac{0.14276 K}{0.0952} \approx 1.4996 K$
+
+Constante de
+velocidad:
+
+$K_v$
+
+$K_v = \frac{1.4996 K}{0.1} = 14.996 K$
+
+Imponiendo:
+
+$e_v = \frac{1}{K_v} = 0.1$
+
+$K_v = 10\ \mathrm{s^{-1}}$
+
+$14.996 K = 10$
+
+$K = \frac{10}{14.996} \approx 0.6669$
+
+(Teóricamente:
+
+$K = 2/3$
+
+).
+
+### 5. Resumen
+
+Parámetros
+obtenidos:
+
+$A = 1$
+
+$B = 0.5002$
+
+$K = 0.6669$
+
+Estabilidad del
+diseño:
+
+$0 < 0.6669 < 2$
+
+Lazo cerrado
+BIBO estable.
+
+Polos en LC:
+
+$z_{1,2} \approx 0.9207 \pm j\,0.2982$
+
+$|z_{1,2}| \approx 0.9678,\ \zeta \approx 0.104$
+
+Cumple las
+especificaciones
+pero es bastante
+oscilatorio.
+
+Ley final:
+
+$u(k) = u(k-1) + 0.6669e(k) + 0.3336e(k-1)$
+
+## Apartado b)
+
+Margen de
+ganancia (MG).
+
+### 1. Teoría
+
+El margen de
+ganancia es el
+factor por el
+cual puede
+amplificarse la
+ganancia de lazo
+antes de perder
+la estabilidad:
+
+$MG = \frac{K_{\mathrm{cr}}}{K}$
+
+En decibelios:
+
+$MG_{\mathrm{dB}} = 20 \log_{10}(MG)$
+
+### 2. Cálculo
+
+Ganancia
+crítica:
+
+$K_{\mathrm{cr}} = 2$
+
+Ganancia de
+diseño:
+
+$K = 0.66685$
+
+Margen en veces:
+
+$MG = \frac{2}{0.66685} \approx 3$
+
+En decibelios:
+
+$MG_{\mathrm{dB}} = 20 \log_{10}(3)$
+
+$MG_{\mathrm{dB}} \approx 20(0.4771)$
+
+$MG_{\mathrm{dB}} \approx 9.54\ \mathrm{dB}$
+
+### 3. Cruce
+
+Comprobación
+frecuencial en
+el punto de
+cruce:
+
+$z_c = 0.8572 + j\,0.5149$
+
+$\vert{}z_c\vert{} = 1$
+
+Fase de lazo
+abierto:
+
+$\angle L(z_c) = -180.0^\circ$
+
+Módulo para K:
+
+$\vert{}L(z_c)\vert{} = \frac{1}{3} \approx 0.3333$
+
+Margen:
+
+$MG = \frac{1}{\vert{}L(z_c)\vert{}} = 3$
+
+$MG_{\mathrm{dB}} = 9.54\ \mathrm{dB}$
+
+Conclusión:
+El sistema posee
+un margen de
+ganancia de 3
+veces (9.54 dB),
+lo que garantiza
+un margen de
+estabilidad
+robusto.
+
+---
+
+<a id="12"></a>
+
+## Problema 12
+
+**Enunciado:**
+
+12.(3p)
+La función de
+transferencia en
+lazo abierto de
+un sistema tiene
+como
+denominador:
+
+$\mathrm{den}(z) = z^2 - 1.9 z + 0.84$
+
+. Se pretende
+cerrar el lazo
+con un
+controlador
+proporcional K.
+Si se representa
+su diagrama de
+Nyquist, para
+una ganancia de
+K=1 se obtiene
+la siguiente
+figura con
+cortes en el eje
+real en -30,
+-4.95 y -0.0535.
+
+Se pide:
+
+a) ¿Es estable
+para esa
+ganancia?
+
+b) Obtener, de
+forma
+justificada, el
+rango de
+estabilidad para
+ese sistema.
+
+Nota: la cruz
+marcada en la
+figura
+corresponde al
+punto (-1,0)
+
+---
+
+### 1. Polos LA
+
+Teoría:
+En tiempo
+discreto, la
+región de
+inestabilidad
+es el exterior
+del círculo
+unidad:
+
+$\vert{}z\vert{} > 1$
+
+Raíces del
+denominador:
+
+$z^2 - 1.9 z + 0.84 = 0$
+
+Fórmula
+cuadrática:
+
+$z = \frac{1.9 \pm \sqrt{3.61 - 3.36}}{2}$
+
+$z = \frac{1.9 \pm \sqrt{0.25}}{2}$
+
+$z = \frac{1.9 \pm 0.5}{2}$
+
+Polo 1 (fuera
+del círculo):
+
+$p_1 = \frac{2.4}{2} = 1.2$
+
+$\vert{}p_1\vert{} = 1.2 > 1$
+
+Polo 2 (dentro
+del círculo):
+
+$p_2 = \frac{1.4}{2} = 0.7$
+
+$\vert{}p_2\vert{} = 0.7 < 1$
+
+Polos en lazo
+abierto en la
+región
+inestable:
+
+$P = 1$
+
+### 2. Nyquist
+
+Teoría:
+Principio del
+Argumento de
+Cauchy y
+Criterio de
+Estabilidad de
+Nyquist en
+tiempo discreto.
+
+Al recorrer el
+contorno de
+Nyquist (círculo
+unidad en
+sentido
+antihorario),
+la ecuación del
+criterio es:
+
+$Z = P - N$
+
+Donde:
+Z: polos en
+lazo cerrado
+fuera del
+círculo unidad
+(inestables).
+
+P: polos en
+lazo abierto
+fuera del
+círculo unidad.
+
+N: rodeos netos
+al punto
+crítico en
+sentido
+antihorario
+(horario = -1).
+
+Para estabilidad
+BIBO en lazo
+cerrado:
+
+$Z = 0 \iff N = P = 1$
+
+### 3. Sentidos
+
+Datos de la
+figura de
+Nyquist:
+
+Curva en forma
+de 8 con cortes
+reales en:
+
+$-30,\ -4.95,\ -0.0535$
+
+Lazo grande
+(entre -30 y
+-4.95):
+Flecha superior
+apunta a la
+izquierda y
+flecha inferior
+a la derecha.
+Recorrido:
+ANTIHORARIO.
+Aporta:
+
+$N = +1$
+
+Lazo pequeño
+(entre -4.95 y
+-0.0535):
+La curva rodea
+el punto (-1,0)
+que está dentro.
+Recorrido:
+HORARIO.
+Aporta:
+
+$N = -1$
+
+## Apartado a)
+
+Para ganancia:
+
+$K = 1$
+
+El punto crítico
+es (-1, 0), que
+se encuentra en
+el interior del
+lazo pequeño
+(entre -4.95 y
+-0.0535).
+
+La cruz marcada
+en la figura
+confirma que
+(-1,0) está en
+el interior del
+lazo pequeño.
+
+Rodeos del lazo
+pequeño
+(horario):
+
+$N = -1$
+
+Criterio de
+Nyquist:
+
+$Z = P - N$
+
+$Z = 1 - (-1) = 2$
+
+Dos polos en
+lazo cerrado se
+encuentran
+fuera del
+círculo unidad.
+
+Respuesta a):
+El sistema NO
+es estable para
+K=1 (es
+inestable, con
+2 polos en
+lazo cerrado
+fuera del
+círculo unidad).
+
+## Apartado b)
+
+### 1. Escalado
+
+Teoría:
+Escalar el
+diagrama por K
+y contar rodeos
+a (-1,0) es
+equivalente a
+mantener el
+diagrama dado
+(K=1) y
+desplazar el
+punto crítico a:
+
+$x_K = -\frac{1}{K}$
+
+Condición de
+estabilidad:
+
+$Z = P - N = 0$
+
+$N = P = 1$
+
+### 2. Regiones
+
+Tramo 1:
+
+$x_K < -30$
+
+Fuera de ambos
+lazos:
+
+$N = 0$
+
+$Z = 1 - 0 = 1$
+
+$-\frac{1}{K} < -30$
+
+$0 < K < \frac{1}{30}$
+
+$K < 0.0333$
+
+INESTABLE.
+
+Tramo 2:
+
+$-30 < x_K < -4.95$
+
+Interior del
+lazo grande
+(antihorario):
+
+$N = +1$
+
+$Z = 1 - 1 = 0$
+
+$-30 < -\frac{1}{K} < -4.95$
+
+$4.95 < \frac{1}{K} < 30$
+
+$\frac{1}{30} < K < \frac{1}{4.95}$
+
+Extremos:
+
+$\frac{1}{30} = 0.0333$
+
+$\frac{1}{4.95} = 0.2020$
+
+$0.0333 < K < 0.2020$
+
+ESTABLE.
+
+Tramo 3:
+
+$-4.95 < x_K < -0.0535$
+
+Interior del
+lazo pequeño
+(horario):
+
+$N = -1$
+
+$Z = 1 - (-1) = 2$
+
+$0.2020 < K < 18.6916$
+
+INESTABLE.
+
+Tramo 4:
+
+$-0.0535 < x_K < 0$
+
+Fuera de ambos
+lazos:
+
+$N = 0$
+
+$Z = 1 - 0 = 1$
+
+$K > \frac{1}{0.0535}$
+
+$K > 18.6916$
+
+INESTABLE.
+
+Tramo 5:
+
+$K \le 0$
+
+Punto crítico en
+semiplano
+derecho. Sin
+rodeos:
+
+$N = 0$
+
+$Z = 1$
+
+INESTABLE para
+todo K no
+positivo.
+
+### 3. Fronteras
+
+En los extremos
+del tramo
+estable, la
+curva pasa por
+el punto (-1,0)
+(polos sobre el
+círculo unidad,
+sistema
+críticamente
+estable):
+
+$K = \frac{1}{30} \approx 0.0333$
+
+(polo real
+cruza el
+círculo unidad)
+
+$K = \frac{1}{4.95} \approx 0.2020$
+
+(par complejo
+cruza el
+círculo unidad,
+oscilación
+sostenida)
+
+### 4. Resultado
+
+Respuesta b):
+El rango de
+ganancias K que
+hace estable el
+sistema en
+lazo cerrado
+(estrictamente
+BIBO estable)
+es:
+
+$\frac{1}{30} < K < \frac{1}{4.95}$
+
+En forma
+decimal:
+
+$0.0333 < K < 0.2020$
+
+### 5. Chequeo
+
+De los cortes
+en z = 1 y -1 se
+deduce el
+numerador:
+
+$N(z) = z + 0.8$
+
+$G(1) = -30$
+
+$G(-1) \approx -0.0535$
+
+Ecuación con
+control K:
+
+$z^2 + (K - 1.9)z + (0.84 + 0.8K) = 0$
+
+Jury de orden 2:
+
+$P(1) > 0 \Rightarrow K > \frac{1}{30}$
+
+$|a_0| < 1 \Rightarrow K < 0.2$
+
+$P(-1) > 0 \Rightarrow K < 18.7$
+
+Confirma el
+rango de Nyquist
+(0.2 frente a
+0.2020 por el
+redondeo del
+corte en -4.95).
+
+---
+
+<a id="13"></a>
+
+## Problema 13
+
+**Enunciado:**
+
+13.(4p)
+Un proceso tiene
+por dinámica en
+lazo abierto
+
+$G(s) = \frac{5}{s + 2}$
+
+. Se pretende
+diseñar un
+controlador
+digital, con
+muestreo
+T=0.1 seg, que
+haga que el
+sistema en lazo
+cerrado presente
+una oscilación
+mantenida a una
+frecuencia de
+8 rad/seg. Elija
+el controlador
+más simple
+posible que lo
+permita. Indique
+cuál es la
+ecuación en
+diferencias que
+habría que
+implementar en
+un DSP en el que
+se implementase
+el controlador.
+
+---
+
+## Apartado a)
+
+Diseño del
+controlador más
+simple posible.
+
+### 1. Planta
+
+Datos dados:
+
+$T = 0.1\ \mathrm{s}$
+
+$G(s) = \frac{5}{s + 2}$
+
+Teoría:
+Al controlar una
+planta continua
+con un DSP se
+emplea un
+retenedor de
+orden cero
+(ZOH):
+
+$G(z) = (1 - z^{-1})\mathcal{Z}\left\{\frac{G(s)}{s}\right\}$
+
+$G(z) = \frac{z - 1}{z}\mathcal{Z}\left\{\frac{5}{s(s + 2)}\right\}$
+
+Fracciones
+parciales:
+
+$\frac{5}{s(s + 2)} = \frac{A}{s} + \frac{B}{s + 2}$
+
+Residuos:
+
+$A = \left.\frac{5}{s + 2}\right|_{s=0} = 2.5$
+
+$B = \left.\frac{5}{s}\right|_{s=-2} = -2.5$
+
+Resultado:
+
+$\frac{5}{s(s + 2)} = \frac{2.5}{s} - \frac{2.5}{s + 2}$
+
+Transformada Z
+(con polo
+exponencial):
+
+$p = e^{-2T} = e^{-0.2}$
+
+$p \approx 0.81873$
+
+$\mathcal{Z}\left\{\frac{G(s)}{s}\right\} = \frac{2.5z}{z - 1} - \frac{2.5z}{z - p}$
+
+Multiplicamos
+por el factor
+del retenedor:
+
+$G(z) = 2.5 - \frac{2.5(z - 1)}{z - p}$
+
+Común
+denominador:
+
+$G(z) = \frac{2.5(z - p) - 2.5(z - 1)}{z - p}$
+
+$G(z) = \frac{2.5(1 - p)}{z - p}$
+
+Numerador:
+
+$b_0 = 2.5(1 - 0.81873)$
+
+$b_0 \approx 0.45317$
+
+Planta discreta:
+
+$G(z) = \frac{0.45317}{z - 0.81873}$
+
+---
+
+### 2. Polos LC
+
+Teoría:
+Una oscilación
+mantenida
+(sistema
+marginalmente
+estable) exige
+un par de polos
+complejos
+conjugados sobre
+el círculo
+unidad, con
+atenuación nula:
+
+$\sigma = 0$
+
+$s_{1,2} = \pm j\omega$
+
+$\omega = 8\ \mathrm{rad/s}$
+
+Verificación de
+Shannon:
+
+$\omega_s = \frac{2\pi}{T} = 20\pi$
+
+$\omega_s \approx 62.83\ \mathrm{rad/s}$
+
+$\omega_N = \frac{\omega_s}{2} \approx 31.42\ \mathrm{rad/s}$
+
+Como:
+
+$\omega = 8 < \omega_N$
+
+$\frac{\omega_s}{\omega} \approx 7.85 > 2$
+
+no existe
+aliasing y es
+físicamente
+realizable.
+
+Mapeo exacto:
+
+$z = e^{sT}$
+
+$r = e^{-\sigma T} = e^0 = 1$
+
+$\theta = \omega T = 8(0.1)$
+
+$\theta = 0.8\ \mathrm{rad} \approx 45.84^\circ$
+
+Polos deseados:
+
+$z_{1,2} = \cos(0.8) \pm j\sin(0.8)$
+
+$z_{1,2} \approx 0.69671 \pm j\,0.71736$
+
+Polinomio
+característico
+deseado:
+
+$A_d(z) = z^2 - 2\cos(0.8)z + 1$
+
+$2\cos(0.8) \approx 1.39341$
+
+$A_d(z) = z^2 - 1.39341z + 1$
+
+---
+
+### 3. Elección
+
+Evaluamos los
+controladores
+más simples
+posibles:
+
+1) Proporcional:
+
+$D(z) = K$
+
+Deja el lazo de
+orden 1 (un solo
+polo real): no
+puede oscilar a
+8 rad/s (solo a
+la frecuencia de
+Nyquist si cruza
+por z = -1).
+
+2) Integrador:
+
+$D(z) = \frac{K}{z - 1}$
+
+Solo tiene un
+parámetro libre
+(K). Cuando sus
+polos llegan al
+círculo unidad:
+
+$\cos(\theta_1) = \frac{1 + p}{2} \approx 0.9094$
+
+$\omega_1 = \frac{\theta_1}{T} \approx 4.29\ \mathrm{rad/s}$
+
+No coincide con
+8 rad/s.
+
+3) Retardo puro:
+
+$D(z) = \frac{K}{z}$
+
+Al llegar al
+círculo unidad:
+
+$\cos(\theta_0) = \frac{p}{2} \approx 0.4094$
+
+$\omega_0 = \frac{\theta_0}{T} \approx 11.49\ \mathrm{rad/s}$
+
+No coincide con
+8 rad/s.
+
+4) Un polo real
+libre y ganancia
+(2 parámetros):
+
+$D(z) = \frac{K}{z - b}$
+
+Es el más simple
+que aporta orden
+2 sin ceros y
+permite fijar
+simultáneamente
+módulo unidad y
+ángulo de 0.8
+radianes.
+
+---
+
+### 4. Cálculo
+
+Ecuación
+característica
+en lazo cerrado:
+
+$1 + D(z)G(z) = 0$
+
+$(z - b)(z - p) + b_0 K = 0$
+
+Expandimos:
+
+$z^2 - (p + b)z + (p b + b_0 K) = 0$
+
+Sustituimos los
+valores de G(z):
+
+$z^2 - (0.81873 + b)z + (0.81873 b + 0.45317 K) = 0$
+
+Igualamos
+coeficientes con
+el polinomio
+deseado:
+
+Término en z:
+
+$0.81873 + b = 1.39341$
+
+$b = 1.39341 - 0.81873$
+
+$b \approx 0.57468$
+
+Término indep.:
+
+$0.81873 b + 0.45317 K = 1$
+
+$0.81873(0.57468) + 0.45317 K = 1$
+
+$0.47051 + 0.45317 K = 1$
+
+$0.45317 K = 0.52949$
+
+$K = \frac{0.52949}{0.45317} \approx 1.16841$
+
+Comprobación de
+polos en lazo
+cerrado:
+
+$z_{1,2} \approx 0.69671 \pm j\,0.71736$
+
+$\vert{}z_{1,2}\vert{} = 1.0000$
+
+Controlador
+final diseñado:
+
+$D(z) = \frac{1.1684}{z - 0.5747}$
+
+*(Nota práctica:
+la estabilidad
+marginal es muy
+sensible a
+errores de
+cuantización o
+del modelo; un
+pequeño desvío
+hace crecer o
+amortiguar la
+oscilación.)*
+
+---
+
+## Apartado b)
+
+Ecuación en
+diferencias e
+implementación
+en el DSP.
+
+### 1. Ecuación
+
+Partimos de la
+transferencia
+del controlador:
+
+$\frac{U(z)}{E(z)} = \frac{1.1684}{z - 0.5747}$
+
+Multiplicamos en
+cruz:
+
+$(z - 0.5747)U(z) = 1.1684E(z)$
+
+Multiplicamos
+por z a la menos
+uno
+(causalidad):
+
+$(1 - 0.5747z^{-1})U(z) = 1.1684z^{-1}E(z)$
+
+Teoría (retardo
+temporal en la
+Transformada Z):
+
+$\mathcal{Z}^{-1}\{z^{-1}X(z)\} = x(k - 1)$
+
+Transformada Z
+inversa:
+
+$u(k) - 0.5747u(k - 1) = 1.1684e(k - 1)$
+
+Despeje final:
+
+$u(k) = 0.5747u(k - 1) + 1.1684e(k - 1)$
+
+---
+
+### 2. DSP
+
+Al depender la
+salida actual
+solo de valores
+anteriores, se
+escribe en el
+D/A al inicio
+del periodo para
+minimizar el
+retardo de
+cálculo.
+
+Código cada
+0.1 segundos:
+
+```
+u = 0.5747*u1
+  + 1.1684*e1;
+escribir_DA(u);
+e = r - leer();
+e1 = e;
+u1 = u;
+```
+
+---
+
+<a id="14"></a>
+
+## Problema 14
+
+**Enunciado:**
+
+14. (3p)
+Un proceso tiene
+por dinámica que
+puede ajustarse
+a la siguiente
+función de
+transferencia
+
+$G(s) = \frac{4(s + 3)}{(s + 4)(s + 2)}$
+
+Se pretende
+diseñar un
+controlador
+digital con
+realimentación
+unidad y con
+muestreo
+T=0.2 seg, que
+haga que el
+sistema en lazo
+cerrado siga
+referencias,
+rechace
+perturbaciones y
+tenga dos de sus
+polos en
+
+$z = 0.62 \pm 0.27i$
+
+. Realice el
+diseño
+solicitado
+utilizando el
+método gráfico
+del lugar de las
+raíces, haciendo
+primero un
+esbozo con un
+controlador
+proporcional y
+posteriormente
+añadiendo un
+cero y un polo
+para cumplir las
+especificaciones
+anteriores.
+Indique qué
+factor de
+amortiguamiento
+y frecuencia
+natural tiene el
+sistema en lazo
+cerrado. Indique
+si se cumple el
+Teorema de
+Shannon.
+
+---
+
+## Apartado a)
+
+Discretización y
+LdR proporcional
+(esbozo previo).
+
+### 1. Planta
+
+Datos dados:
+
+$T = 0.2\ \mathrm{s}$
+
+$G(s) = \frac{4(s + 3)}{(s + 4)(s + 2)}$
+
+Teoría
+(retenedor de
+orden cero,
+ZOH):
+
+$G(z) = (1 - z^{-1})\mathcal{Z}\left\{\frac{G(s)}{s}\right\}$
+
+$G(z) = \frac{z - 1}{z}\mathcal{Z}\left\{\frac{4(s + 3)}{s(s + 4)(s + 2)}\right\}$
+
+Fracciones
+parciales:
+
+$\frac{4(s + 3)}{s(s + 2)(s + 4)} = \frac{A}{s} + \frac{B}{s + 2} + \frac{C}{s + 4}$
+
+Residuos por
+Heaviside:
+
+$A = \left.\frac{4(s + 3)}{(s + 2)(s + 4)}\right|_{s=0} = \frac{12}{8} = 1.5$
+
+$B = \left.\frac{4(s + 3)}{s(s + 4)}\right|_{s=-2} = \frac{4}{-4} = -1$
+
+$C = \left.\frac{4(s + 3)}{s(s + 2)}\right|_{s=-4} = \frac{-4}{8} = -0.5$
+
+Polos discretos:
+
+$p_1 = e^{-2T} = e^{-0.4} \approx 0.67032$
+
+$p_2 = e^{-4T} = e^{-0.8} \approx 0.44933$
+
+Transformada Z:
+
+$G(z) = 1.5 - \frac{z - 1}{z - p_1} - \frac{0.5(z - 1)}{z - p_2}$
+
+Reducimos a
+común
+denominador:
+
+$(z - p_1)(z - p_2)$
+
+El término en
+cuadrado se
+anula:
+
+$1.5 - 1 - 0.5 = 0$
+
+Coeficiente de
+la variable z:
+
+$b_1 = -1.5(p_1 + p_2) + (1 + p_2) + 0.5(1 + p_1)$
+
+$b_1 \approx 0.60502$
+
+Término indep.:
+
+$b_0 = 1.5 p_1 p_2 - p_2 - 0.5 p_1$
+
+$b_0 \approx -0.33270$
+
+Cero de la
+planta discreta:
+
+$z_g = -\frac{b_0}{b_1} \approx 0.54990$
+
+Planta discreta:
+
+$G(z) = \frac{0.60502(z - 0.54990)}{(z - 0.67032)(z - 0.44933)}$
+
+Comprobación de
+ganancia en
+continua:
+
+$G(1) = \frac{0.60502(0.45010)}{(0.32968)(0.55067)} = 1.5$
+
+Coincide con:
+
+$\left.G(s)\right|_{s=0} = \frac{12}{8} = 1.5$
+
+---
+
+### 2. LdR prop.
+
+Controlador
+proporcional:
+
+$D(z) = K\ (K \ge 0)$
+
+Polos y cero de
+lazo abierto:
+
+$p_2 = 0.44933$
+
+$z_g = 0.54990$
+
+$p_1 = 0.67032$
+
+Orden sobre el
+eje real:
+
+$p_2 < z_g < p_1$
+
+Segmentos reales
+(nº impar a la
+derecha):
+
+$[0.5499,\ 0.6703]$
+
+$(-\infty,\ 0.4493]$
+
+Asíntota única:
+
+$n - m = 2 - 1 = 1$
+
+$\theta_0 = 180^\circ$
+
+Como el cero se
+sitúa entre los
+dos polos, las 2
+ramas permanecen
+siempre sobre el
+eje real (no hay
+ramas
+complejas).
+
+Esbozo ASCII
+(eje real):
+
+```
+   Im
+   ^
+<--x--o--x--|->
+ .45 .55 .67 1
+```
+
+Conclusión:
+El controlador
+proporcional NO
+sirve porque:
+
+1) No puede
+colocar polos
+complejos en:
+
+$z_d = 0.62 \pm j\,0.27$
+
+2) La planta es
+de tipo 0: deja
+error no nulo
+ante escalón y
+no rechaza
+perturbaciones
+constantes.
+
+---
+
+## Apartado b)
+
+Diseño del
+controlador con
+cero y polo.
+
+### 1. Polo en 1
+
+Teoría
+(Principio del
+Modelo Interno y
+Teorema del
+Valor Final):
+Para seguir
+referencias y
+rechazar
+perturbaciones
+escalón con
+error nulo, el
+lazo debe ser de
+tipo 1.
+
+Fijamos el polo
+del controlador
+en la unidad:
+
+$D(z) = K\frac{z - a}{z - 1}$
+
+Lazo abierto:
+
+$L(z) = K\frac{0.60502(z - a)(z - 0.54990)}{(z - 1)(z - 0.67032)(z - 0.44933)}$
+
+---
+
+### 2. Fase
+
+Polo deseado:
+
+$z_d = 0.62 + j\,0.27$
+
+Teoría
+(condición de
+argumento del
+LdR directo):
+
+$\sum \angle(z_d - z_i) - \sum \angle(z_d - p_i) = -180^\circ$
+
+Ángulos desde
+los polos hacia
+el polo deseado:
+
+Polo en 1:
+
+$z_d - 1 = -0.38 + j\,0.27$
+
+$\phi_{p1} = 180^\circ - \arctan\left(\frac{0.27}{0.38}\right) = 144.61^\circ$
+
+Polo en 0.6703:
+
+$z_d - 0.6703 = -0.0503 + j\,0.27$
+
+$\phi_{p0.67} = 180^\circ - \arctan\left(\frac{0.27}{0.0503}\right) = 100.56^\circ$
+
+Polo en 0.4493:
+
+$z_d - 0.4493 = 0.1707 + j\,0.27$
+
+$\phi_{p0.45} = \arctan\left(\frac{0.27}{0.1707}\right) = 57.70^\circ$
+
+Ángulo del cero
+de la planta:
+
+$z_d - 0.5499 = 0.0701 + j\,0.27$
+
+$\phi_{zg} = \arctan\left(\frac{0.27}{0.0701}\right) = 75.45^\circ$
+
+Despejamos el
+ángulo exigido
+al cero a:
+
+$\phi_z = (\phi_{p1} + \phi_{p0.67} + \phi_{p0.45}) - \phi_{zg} - 180^\circ$
+
+$\phi_z = 302.87^\circ - 75.45^\circ - 180^\circ$
+
+$\phi_z = 47.42^\circ$
+
+---
+
+### 3. Cero a
+
+Geometría del
+plano complejo:
+
+$\tan(\phi_z) = \frac{y_d}{x_d - a}$
+
+$a = x_d - \frac{y_d}{\tan(\phi_z)}$
+
+Evaluamos:
+
+$\tan(47.42^\circ) \approx 1.08822$
+
+$a = 0.62 - \frac{0.27}{1.08822}$
+
+$a = 0.62 - 0.24811$
+
+$a \approx 0.37189$
+
+---
+
+### 4. Módulo
+
+Teoría
+(condición de
+módulo del LdR):
+
+$|L(z_d)| = 1$
+
+Distancias al
+polo deseado:
+
+$|z_d - 1| \approx 0.46615$
+
+$|z_d - 0.6703| \approx 0.27465$
+
+$|z_d - 0.4493| \approx 0.31942$
+
+$|z_d - 0.5499| \approx 0.27895$
+
+$|z_d - a| \approx 0.36667$
+
+Despejamos K:
+
+$K = \frac{0.46615 \cdot 0.27465 \cdot 0.31942}{0.60502 \cdot 0.27895 \cdot 0.36667}$
+
+$K = \frac{0.04089}{0.06188} \approx 0.66081$
+
+Controlador
+final diseñado:
+
+$D(z) = 0.6608\frac{z - 0.3719}{z - 1}$
+
+En diferencias:
+
+$u(k) = u(k-1) + 0.6608e(k) - 0.2458e(k-1)$
+
+---
+
+### 5. Esbozo
+
+Orden real:
+
+$0.37 < 0.45 < 0.55 < 0.67 < 1$
+
+Tramos en el eje
+real (impar a la
+derecha):
+
+$[0.6703,\ 1]$
+
+$[0.4493,\ 0.5499]$
+
+$(-\infty,\ 0.3719]$
+
+Asíntota única:
+
+$n - m = 3 - 2 = 1$
+
+$\theta_0 = 180^\circ$
+
+Diagrama ASCII
+con el PI:
+
+```
+    Im  .--.
+    ^  / zd \
+<--o--x--o--x--x
+ .37.45.55 .67 1
+```
+
+Las ramas de
+0.67 y 1 salen
+del eje, pasan
+por zd y vuelven
+al eje hacia
+menos infinito;
+la rama de 0.45
+va al cero 0.55.
+
+---
+
+## Apartado c)
+
+Parámetros
+dinámicos y
+polos en LC.
+
+### 1. Mapeo s
+
+Polo deseado:
+
+$z_d = 0.62 + j\,0.27$
+
+Módulo y ángulo:
+
+$r = \sqrt{0.62^2 + 0.27^2} \approx 0.67624$
+
+$\theta = \arctan\left(\frac{0.27}{0.62}\right)$
+
+$\theta \approx 0.41072\ \mathrm{rad} \approx 23.53^\circ$
+
+Inversión de la
+transformación:
+
+$s = \frac{\ln(r) \pm j\theta}{T}$
+
+Atenuación:
+
+$\sigma = -\frac{\ln(0.67624)}{0.2} \approx 1.9560\ \mathrm{s}^{-1}$
+
+Frecuencia
+amortiguada:
+
+$\omega_d = \frac{0.41072}{0.2} \approx 2.0536\ \mathrm{rad/s}$
+
+Frecuencia
+natural:
+
+$\omega_n = \sqrt{\sigma^2 + \omega_d^2}$
+
+$\omega_n \approx 2.8361\ \mathrm{rad/s}$
+
+Factor de
+amortiguamiento:
+
+$\zeta = \frac{\sigma}{\omega_n} = \frac{1.9560}{2.8361}$
+
+$\zeta \approx 0.6897 \approx 0.69$
+
+---
+
+### 2. Polos LC
+
+Ecuación
+característica
+(orden 3):
+
+$z^3 - 1.71985z^2 + 1.05231z - 0.21943 = 0$
+
+Raíces en lazo
+cerrado:
+
+$z_{1,2} = 0.62 \pm j\,0.27$
+
+$z_3 \approx 0.47985$
+
+Estabilidad:
+Los tres polos
+tienen módulo
+menor que 1
+(BIBO estable).
+
+Atenuación del
+tercer polo:
+
+$\sigma_3 = -\frac{\ln(0.47985)}{0.2} \approx 3.6714\ \mathrm{s}^{-1}$
+
+Cociente:
+
+$\frac{\sigma_3}{\sigma} = \frac{3.6714}{1.9560} \approx 1.88$
+
+Observación:
+El polo real es
+más rápido que
+el par complejo
+y queda próximo
+al cero 0.5499,
+lo que atenúa su
+efecto residual.
+
+Tiempo de
+asentamiento
+(aproximado):
+
+$t_s(2\%) \approx \frac{4}{1.956} \approx 2.04\ \mathrm{s}$
+
+Simulación:
+2.20 s (2%),
+1.80 s (5%),
+sobreimpulso
+8.63%.
+
+---
+
+## Apartado d)
+
+Verificación del
+T. de Shannon.
+
+Teoría:
+Para evitar
+solapamiento
+espectral
+(aliasing) debe
+cumplirse:
+
+$\omega_s > 2\omega_{\max}$
+
+Frecuencia de
+muestreo:
+
+$\omega_s = \frac{2\pi}{0.2} = 10\pi$
+
+$\omega_s \approx 31.416\ \mathrm{rad/s}$
+
+Frecuencia de
+Nyquist:
+
+$\omega_N = \frac{\omega_s}{2} \approx 15.708\ \mathrm{rad/s}$
+
+Comparación con
+la dinámica en
+lazo cerrado:
+
+$\frac{\omega_s}{\omega_d} = \frac{31.416}{2.0536} \approx 15.30 > 2$
+
+$\frac{\omega_s}{\omega_n} = \frac{31.416}{2.8361} \approx 11.08 > 2$
+
+Los polos de la
+planta (2 y 4
+rad/s) también
+quedan muy por
+debajo de la
+frecuencia de
+Nyquist.
+
+Conclusión:
+Se cumple con
+amplia holgura
+el Teorema de
+Shannon (sin
+aliasing).
+
+---
+
+<a id="15"></a>
+
+## Problema 15
+
+**Enunciado:**
+
+15. (2p)
+Realice el
+diseño
+solicitado en el
+problema 14,
+utilizando un
+método NO
+gráfico (método
+analítico).
+
+---
+
+## Apartado a)
+
+Diseño analítico
+(sin Lugar de
+las Raíces).
+
+### 1. Datos
+
+Recordatorio del
+problema 14:
+
+$T = 0.2\ \mathrm{s}$
+
+$G(s) = \frac{4(s + 3)}{(s + 4)(s + 2)}$
+
+Planta discreta
+con retenedor de
+orden cero:
+
+$G(z) = \frac{0.60502z - 0.33270}{(z - 0.67032)(z - 0.44933)}$
+
+Notación:
+
+$p_1 = 0.67032$
+
+$p_2 = 0.44933$
+
+$b_1 = 0.60502$
+
+$b_0 = -0.33270$
+
+Polo deseado:
+
+$z_1 = 0.62 + j\,0.27$
+
+Controlador con
+integrador (IMP)
+para ser Tipo 1:
+
+$C(z) = K\frac{z - a}{z - 1}$
+
+---
+
+### 2. Eval.
+
+Teoría:
+Los polos en
+lazo cerrado son
+raíces de la
+ecuación
+característica:
+
+$1 + C(z)G(z) = 0$
+
+Multiplicamos
+por el común
+denominador:
+
+$(z - 1)(z - p_1)(z - p_2) + K(z - a)(b_1 z + b_0) = 0$
+
+Definimos dos
+incógnitas
+reales lineales:
+
+$c_1 = K$
+
+$c_0 = -K a$
+
+Así el término
+del controlador
+queda lineal en
+ambas:
+
+$c_1 z + c_0 = -\frac{(z - 1)(z - p_1)(z - p_2)}{b_1 z + b_0}$
+
+Evaluamos en el
+polo deseado:
+
+$z = z_1$
+
+$c_1 z_1 + c_0 = W$
+
+donde:
+
+$W = -\frac{(z_1 - 1)(z_1 - p_1)(z_1 - p_2)}{b_1 z_1 + b_0}$
+
+Cálculo numérico
+de W:
+
+$W \approx 0.16395 + j\,0.17842$
+
+Sustituimos el
+polo deseado:
+
+$c_1(0.62 + j\,0.27) + c_0 = 0.16395 + j\,0.17842$
+
+Igualamos parte
+imaginaria:
+
+$0.27 c_1 = 0.17842$
+
+$K = c_1 = \frac{0.17842}{0.27}$
+
+$K \approx 0.66081$
+
+Igualamos parte
+real:
+
+$0.62 c_1 + c_0 = 0.16395$
+
+$c_0 = 0.16395 - 0.62(0.66081)$
+
+$c_0 \approx -0.24575$
+
+Despejamos a:
+
+$a = -\frac{c_0}{K} = \frac{0.24575}{0.66081}$
+
+$a \approx 0.37189$
+
+---
+
+### 3. Chequeo
+
+Por igualación
+de polinomios
+(con tercer polo
+libre d):
+
+$(z - 1)(z - p_1)(z - p_2) + K(b_1 z + b_0)(z - a) = (z^2 - 1.24z + 0.4573)(z - d)$
+
+Se obtiene el
+tercer polo:
+
+$d \approx 0.47985$
+
+Comprobación del
+término indep.:
+
+$-p_1 p_2 - b_0 K a \approx -0.21943$
+
+$-0.4573 d \approx -0.21943$
+
+Coincidencia
+exacta con el
+método gráfico
+del problema 14.
+
+Controlador
+final diseñado:
+
+$C(z) = 0.6608\frac{z - 0.3719}{z - 1}$
+
+---
+
+<a id="16"></a>
+
+## Problema 16
+
+**Enunciado:**
+
+16. (2p)
+Realice el
+diseño
+solicitado en el
+problema 14,
+utilizando el
+enfoque
+polinomial.
+
+---
+
+## Apartado a)
+
+Enfoque
+polinomial
+(ecuación
+diofántica).
+
+### 1. Polinom.
+
+De la planta del
+problema 14:
+
+$G(z) = \frac{B(z)}{A(z)}$
+
+$A(z) = z^2 - 1.11965z + 0.30119$
+
+$B(z) = 0.60502z - 0.33270$
+
+Polinomio de
+polos deseados:
+
+$A_m(z) = (z - z_1)(z - z_1^*)$
+
+$A_m(z) = z^2 - 1.24z + 0.4573$
+
+Planta aumentada
+con integrador
+(para Tipo 1):
+
+$\tilde{A}(z) = A(z)(z - 1)$
+
+$\tilde{A}(z) = z^3 - 2.11965z^2 + 1.42084z - 0.30119$
+
+---
+
+### 2. Vía 1 DOF
+
+Controlador de
+un grado de
+libertad:
+
+$C(z) = \frac{S(z)}{R(z)}$
+
+$R(z) = z - 1$
+
+$S(z) = s_0 z + s_1$
+
+Ecuación
+diofántica (con
+tercer polo d):
+
+$\tilde{A}(z) + B(z)S(z) = A_m(z)(z - d)$
+
+Desarrollamos e
+igualamos cada
+potencia de z:
+
+Grado 2:
+
+$-2.11965 + 0.60502 s_0 = -1.24 - d$
+
+$0.60502 s_0 + d = 0.87965$
+
+Grado 1:
+
+$1.42084 - 0.33270 s_0 + 0.60502 s_1 = 0.4573 + 1.24 d$
+
+$-0.33270 s_0 + 0.60502 s_1 - 1.24 d = -0.96354$
+
+Grado 0:
+
+$-0.30119 - 0.33270 s_1 = -0.4573 d$
+
+$-0.33270 s_1 + 0.4573 d = 0.30119$
+
+Forma matricial:
+
+$\begin{bmatrix} 0.60502 & 0 & 1 \\ -0.33270 & 0.60502 & -1.24 \\ 0 & -0.33270 & 0.4573 \end{bmatrix} \begin{bmatrix} s_0 \\ s_1 \\ d \end{bmatrix} = \begin{bmatrix} 0.87965 \\ -0.96354 \\ 0.30119 \end{bmatrix}$
+
+Solución única:
+
+$s_0 \approx 0.66081$
+
+$s_1 \approx -0.24575$
+
+$d \approx 0.47985$
+
+Controlador:
+
+$C(z) = \frac{0.6608z - 0.2458}{z - 1}$
+
+Ley de control:
+
+$u(k) = u(k-1) + 0.6608e(k) - 0.2458e(k-1)$
+
+Idéntico a los
+problemas 14 y
+15.
+
+---
+
+### 3. Vía RST
+
+Controlador de
+dos grados de
+libertad (RST):
+
+$U(z) = \frac{P(z)}{M(z)}R(z) - \frac{S(z)}{M(z)}Y(z)$
+
+Cancelamos el
+cero estable:
+
+$z_g = 0.54990$
+
+y añadimos el
+integrador:
+
+$M(z) = (z - 0.54990)(z - 1)$
+
+$M(z) = z^2 - 1.54990z + 0.54990$
+
+Polo auxiliar
+deadbeat:
+
+$A_o(z) = z$
+
+$A_c(z) = A_m(z)A_o(z)$
+
+$A_c(z) = z^3 - 1.24z^2 + 0.4573z$
+
+Ecuación
+diofántica tras
+cancelar el
+cero:
+
+$\tilde{A}(z) + 0.60502 S(z) = A_c(z)$
+
+Despeje directo:
+
+$0.60502 S(z) = A_c(z) - \tilde{A}(z)$
+
+$0.60502 S(z) = 0.87965z^2 - 0.96354z + 0.30119$
+
+Dividimos por
+0.60502:
+
+$S(z) = 1.45393z^2 - 1.59259z + 0.49783$
+
+Preajuste para
+ganancia unidad:
+
+$P(z) = p_0 A_o(z) = p_0 z$
+
+$p_0 = \frac{A_m(1)}{0.60502} = \frac{0.21730}{0.60502}$
+
+$p_0 \approx 0.35916$
+
+$P(z) = 0.35916z$
+
+Verificación
+Tipo 1:
+
+$P(1) = 0.35916$
+
+$S(1) = 0.35917$
+
+Coinciden
+(salvo redondeo
+en 5ª cifra).
+
+---
+
+<a id="17"></a>
+
+## Problema 17
+
+**Enunciado:**
+
+17. (3p)
+Se va a diseñar
+un controlador
+digital para
+
+$G(s) = \frac{1}{s^2 + 5s}$
+
+con T=0.2 s, que
+siga referencias
+y tenga un
+factor de
+amortiguamiento
+de 0.7. Plantee
+el controlador
+más simple que
+lo consiga y
+plantee las
+ecuaciones
+necesarias para
+calcularlo (no
+es necesario
+resolverlas).
+¿Cuáles son las
+incógnitas de
+las ecuaciones?
+
+---
+
+## Apartado a)
+
+Discretización y
+elección del
+controlador.
+
+### 1. Planta
+
+Datos dados:
+
+$T = 0.2\ \mathrm{s}$
+
+$G(s) = \frac{1}{s(s + 5)}$
+
+Teoría (ZOH):
+
+$G(z) = \frac{z - 1}{z}\mathcal{Z}\left\{\frac{1}{s^2(s + 5)}\right\}$
+
+Fracciones
+parciales:
+
+$\frac{1}{s^2(s + 5)} = \frac{1/5}{s^2} - \frac{1/25}{s} + \frac{1/25}{s + 5}$
+
+Polo discreto:
+
+$p = e^{-5T} = e^{-1} \approx 0.36788$
+
+Transformada Z:
+
+$G(z) = \frac{T}{5(z - 1)} - \frac{1}{25} + \frac{z - 1}{25(z - p)}$
+
+Coeficientes del
+numerador:
+
+$b_1 = \frac{5T - 1 + p}{25}$
+
+$b_1 \approx 0.014715$
+
+$b_0 = \frac{1 - p - 5Tp}{25}$
+
+$b_0 \approx 0.010570$
+
+Cero de planta:
+
+$z_0 = -\frac{b_0}{b_1} \approx -0.71828$
+
+Planta discreta:
+
+$G(z) = \frac{0.014715z + 0.010570}{(z - 1)(z - 0.36788)}$
+
+---
+
+### 2. Control
+
+Como la planta
+ya posee un polo
+integrador en la
+unidad (Tipo 1),
+ya sigue
+referencias
+escalón con
+error nulo (si
+el lazo cerrado
+es estable).
+
+El controlador
+más simple es un
+proporcional:
+
+$C(z) = K$
+
+---
+
+## Apartado b)
+
+Ecuaciones e
+incógnitas.
+
+### 1. Caract.
+
+Ecuación
+característica:
+
+$1 + K G(z) = 0$
+
+$(z - 1)(z - 0.36788) + K(0.014715z + 0.010570) = 0$
+
+Expandimos:
+
+$z^2 + (0.014715K - 1.36788)z + (0.36788 + 0.010570K) = 0$
+
+---
+
+### 2. Polos
+
+Con factor de
+amortiguamiento:
+
+$\zeta = 0.7$
+
+y polos en z:
+
+$z_{1,2} = r e^{\pm j\theta}$
+
+Por el mapeo
+exponencial:
+
+$z = e^{sT}$
+
+$r = e^{-\zeta\omega_n T}$
+
+$\theta = \omega_n T\sqrt{1 - \zeta^2}$
+
+Despejando el
+módulo en
+función del
+ángulo (espiral
+en z):
+
+$r = \exp\left(-\frac{0.7}{\sqrt{0.51}}\,\theta\right)$
+
+$r \approx e^{-0.98020\,\theta}$
+
+Polinomio de 2º
+orden deseado:
+
+$z^2 - (2r\cos\theta)z + r^2 = 0$
+
+Igualamos
+coeficientes:
+
+Ecuación (1):
+
+$0.014715K - 1.36788 = -2r\cos\theta$
+
+Ecuación (2):
+
+$0.36788 + 0.010570K = r^2$
+
+con:
+
+$r = e^{-\frac{0.7}{\sqrt{0.51}}\,\theta}$
+
+Restricción de
+estabilidad:
+
+$0 < \theta < \pi$
+
+(Si se usa la
+variable de
+frecuencia
+normalizada:
+
+$\alpha = \omega_n T$
+
+entonces:
+
+$r = e^{-0.7\alpha}$
+
+$\theta = \alpha\sqrt{0.51}$
+
+).
+
+---
+
+### 3. Incógn.
+
+Las incógnitas
+son 2:
+
+1) Ganancia K.
+2) Ángulo del
+polo en z (o la
+variable alpha).
+
+Al haber 2
+ecuaciones y 2
+incógnitas, el
+sistema está
+bien planteado.
+
+*(Comprobación:
+si se resuelve
+numéricamente,
+salen:
+
+$K \approx 8.381$
+
+$\theta \approx 0.400\ \mathrm{rad}$
+
+).*
+
+---
+
+<a id="18"></a>
+
+## Problema 18
+
+**Enunciado:**
+
+18. (2p)
+Utilizando el
+método gráfico
+del lugar de las
+raíces, se va a
+diseñar una
+estrategia de
+control digital
+en lazo cerrado
+para
+
+$G(s) = \frac{1}{s^2 + 5s}$
+
+, con T=0.2,
+utilizando un
+controlador con
+un cero, un polo
+y una ganancia,
+de forma que el
+sistema completo
+rechace
+perturbaciones,
+siga referencias
+y tenga el mismo
+factor de
+amortiguamiento
+y el doble de
+tiempo de
+asentamiento que
+la siguiente:
+
+$F(s) = \frac{2}{s^2 + 2.71s + 4.34}$
+
+---
+
+## Apartado a)
+
+Polos deseados y
+diseño por LdR.
+
+### 1. Modelo
+
+Denominador de
+la referencia
+continua:
+
+$s^2 + 2.71s + 4.34 = s^2 + 2\zeta_F\omega_{nF}s + \omega_{nF}^2$
+
+Parámetros:
+
+$\omega_{nF} = \sqrt{4.34} \approx 2.08327\ \mathrm{rad/s}$
+
+$\sigma_F = \frac{2.71}{2} = 1.35500\ \mathrm{s}^{-1}$
+
+$\zeta_F = \frac{\sigma_F}{\omega_{nF}} \approx 0.65042$
+
+Tiempo de
+asentamiento
+(criterio 2%):
+
+$t_{sF} \approx \frac{4}{\sigma_F} \approx 2.952\ \mathrm{s}$
+
+---
+
+### 2. Polos zd
+
+Requisitos:
+mismo factor de
+amortiguamiento
+y doble tiempo
+de asentamiento
+(mitad de
+atenuación):
+
+$\zeta = \zeta_F \approx 0.65042$
+
+$\sigma = \frac{\sigma_F}{2} = 0.67750\ \mathrm{s}^{-1}$
+
+$t_s \approx 2 t_{sF} \approx 5.904\ \mathrm{s}$
+
+Frecuencia
+natural deseada:
+
+$\omega_n = \frac{\sigma}{\zeta} \approx 1.04163\ \mathrm{rad/s}$
+
+Frecuencia
+amortiguada:
+
+$\omega_d = \omega_n\sqrt{1 - \zeta^2} \approx 0.79120\ \mathrm{rad/s}$
+
+Mapeo al plano z
+(T = 0.2 s):
+
+$r = e^{-\sigma T} = e^{-0.13550} \approx 0.87328$
+
+$\theta = \omega_d T \approx 0.15824\ \mathrm{rad}$
+
+$\theta \approx 9.07^\circ$
+
+Polo deseado:
+
+$z_1 = r e^{j\theta} \approx 0.86237 + j\,0.13761$
+
+---
+
+### 3. Polo b
+
+Planta discreta
+del problema 17:
+
+$G(z) = \frac{0.014715(z + 0.71828)}{(z - 1)(z - 0.36788)}$
+
+Controlador:
+
+$C(z) = K\frac{z - a}{z - b}$
+
+Teoría (IMP):
+Para rechazar
+perturbaciones
+escalón en la
+entrada de la
+planta, el
+controlador debe
+incluir acción
+integral (doble
+integrador en
+lazo abierto,
+Tipo 2):
+
+$b = 1$
+
+Lazo abierto:
+
+$L(z) = \frac{K'(z + 0.71828)(z - a)}{(z - 1)^2(z - 0.36788)}$
+
+$K' = 0.014715K$
+
+---
+
+### 4. Fase
+
+Condición de
+argumento en z1:
+
+$\phi_a + \phi_{zg} - (2\phi_{p1} + \phi_{p0.37}) = -180^\circ$
+
+Ángulos hacia
+el polo deseado:
+
+Cero -0.7183:
+
+$\phi_{zg} = \arctan\left(\frac{0.13761}{1.58065}\right) = 4.98^\circ$
+
+Polo 0.3679:
+
+$\phi_{p0.37} = \arctan\left(\frac{0.13761}{0.49449}\right) = 15.55^\circ$
+
+Polo doble en 1:
+
+$\phi_{p1} = 180^\circ - \arctan\left(\frac{0.13761}{0.13763}\right) = 135.00^\circ$
+
+$2\phi_{p1} = 270.01^\circ$
+
+Ángulo exigido
+al cero a:
+
+$\phi_a = 270.01^\circ + 15.55^\circ - 4.98^\circ - 180^\circ$
+
+$\phi_a = 100.58^\circ$
+
+Ubicación del
+cero a:
+
+$a = 0.86237 - \frac{0.13761}{\tan(100.58^\circ)}$
+
+$a \approx 0.88808$
+
+---
+
+### 5. Módulo
+
+Condición de
+módulo:
+
+$K' = \frac{|z_1 - 0.3679||z_1 - 1|^2}{|z_1 + 0.7183||z_1 - a|}$
+
+$K' \approx 0.08753$
+
+Ganancia K:
+
+$K = \frac{0.08753}{0.014715} \approx 5.94851$
+
+Controlador
+final diseñado:
+
+$C(z) = 5.9485\frac{z - 0.8881}{z - 1}$
+
+Nota: el cero
+en 0.8881 queda
+cerca del par
+dominante; en
+simulación el
+sobreimpulso
+sube a 35.2% y
+el asentamiento
+a unos 7.0 s.
+
+---
+
+<a id="19"></a>
+
+## Problema 19
+
+**Enunciado:**
+
+19. (3p)
+Utilizando un
+método
+analítico, no
+gráfico,
+realizar el
+mismo problema
+18, obteniendo
+la posición de
+todos los polos
+en lazo cerrado.
+Suponiendo que
+va a implementar
+el controlador
+en el
+dispositivo
+programable,
+plantee el
+pseudocódigo.
+
+---
+
+## Apartado a)
+
+Resolución
+analítica y
+polos en LC.
+
+### 1. Cálculo
+
+Ecuación
+característica
+(con b = 1):
+
+$(z - 1)^2(z - 0.36788) + K(0.014715z + 0.010570)(z - a) = 0$
+
+Con variables
+lineales:
+
+$c_1 = K$
+
+$c_0 = -K a$
+
+Evaluamos en:
+
+$z_1 = 0.86237 + j\,0.13761$
+
+$c_1 z_1 + c_0 = -\frac{(z_1 - 1)^2(z_1 - 0.36788)}{0.014715z_1 + 0.010570}$
+
+Separando parte
+imaginaria y
+parte real:
+
+$K = c_1 \approx 5.94851$
+
+$a = -\frac{c_0}{K} \approx 0.88808$
+
+Coincidencia
+exacta con el
+método gráfico
+del problema 18.
+
+---
+
+### 2. Polos LC
+
+Polinomio de los
+polos deseados:
+
+$Q(z) = z^2 - 1.72474z + 0.76262$
+
+Igualando con la
+cúbica expandida
+de lazo cerrado:
+
+$(z - 1)^2(z - 0.36788) + 0.014715K(z + 0.71828)(z - a) = Q(z)(z - z_3)$
+
+Coeficiente de
+grado 2:
+
+$-2.36788 + 0.014715(5.94851) = -1.72474 - z_3$
+
+$-2.28035 = -1.72474 - z_3$
+
+$z_3 \approx 0.55561$
+
+Polos en lazo
+cerrado:
+
+$z_{1,2} \approx 0.86237 \pm j\,0.13761$
+
+$z_3 \approx 0.55561$
+
+Estabilidad:
+Los tres polos
+tienen módulo
+menor que 1
+(BIBO estable).
+
+Dominancia:
+
+$|z_3| = 0.55561 < |z_{1,2}| = 0.87328$
+
+El polo real es
+más rápido que
+el par complejo.
+
+---
+
+## Apartado b)
+
+Ecuación en
+diferencias y
+pseudocódigo.
+
+### 1. Ecuación
+
+Transferencia
+del controlador:
+
+$\frac{U(z)}{E(z)} = \frac{5.9485z - 5.2828}{z - 1}$
+
+Dividimos por z:
+
+$(1 - z^{-1})U(z) = (5.9485 - 5.2828z^{-1})E(z)$
+
+Transformada Z
+inversa:
+
+$u(k) = u(k-1) + 5.9485e(k) - 5.2828e(k-1)$
+
+---
+
+### 2. Algoritmo
+
+Pseudocódigo de
+tiempo real:
+
+```
+T = 0.2
+u1 = 0.0
+e1 = 0.0
+config_timer(T)
+
+mientras(1):
+  wait_timer()
+  r = leer(P_R)
+  y = leer(P_Y)
+  e = r - y
+  u = u1
+    + 5.9485*e
+    - 5.2828*e1
+  escribir(
+    P_U, u)
+  u1 = u
+  e1 = e
+fin_mientras
+```
+
+---
+
+<a id="20"></a>
+
+## Problema 20
+
+**Enunciado:**
+
+20. (5p)
+Dada la función
+de transferencia
+en lazo abierto
+de un proceso
+muestreado con
+T=0.2 s:
+
+$G(z) = \frac{3z - 0.9}{z^2 - 1.6z + 0.68}$
+
+se pide:
+
+a) (1p) Dibujar
+el lugar de las
+raíces completo,
+obteniendo todos
+los puntos de
+interés.
+
+b) (1p)
+Basándose en el
+LR anterior,
+pero utilizando
+el método que se
+quiera, diseñar
+el controlador
+más simple
+posible que haga
+que el sistema
+en lazo cerrado
+tenga un tiempo
+de asentamiento
+de 2 segundos.
+
+c) (1p)
+Basándose en el
+LR, diseñar el
+controlador más
+simple posible
+que haga que el
+sistema en lazo
+cerrado sea
+críticamente
+amortiguado.
+¿Dónde estarían
+sus polos en
+lazo cerrado?
+
+d) (2p)
+Utilizando un
+método de diseño
+gráfico (LR),
+diseñar un
+controlador con
+una ganancia,
+dos ceros y dos
+polos que haga
+que el sistema
+en LC siga
+referencias,
+rechace
+perturbaciones,
+tenga un factor
+de
+amortiguamiento
+de 0.7 y un
+tiempo de
+asentamiento de
+2 segundos.
+
+---
+
+## Apartado a)
+
+Lugar de las
+raíces completo
+(K >= 0).
+
+### 1. Polos
+
+Factorizamos el
+proceso:
+
+$G(z) = \frac{3(z - 0.3)}{z^2 - 1.6z + 0.68}$
+
+Polos en lazo
+abierto (n = 2):
+
+$p_{1,2} = 0.8 \pm j\,0.2$
+
+Cero en lazo
+abierto (m = 1):
+
+$z_0 = 0.3$
+
+Ramas: 2 (una va
+al cero 0.3 y la
+otra a menos
+infinito).
+
+Tramo en el eje
+real (impar a la
+derecha):
+
+$(-\infty,\ 0.3]$
+
+Asíntota única:
+
+$n - m = 1$
+
+$\theta_0 = 180^\circ$
+
+---
+
+### 2. Círculo
+
+Con dos polos
+complejos y un
+cero real, la
+parte compleja
+es un arco de
+circunferencia
+centrada en el
+cero:
+
+$C = (0.3,\ 0)$
+
+$R = |p_1 - z_0| = \sqrt{0.5^2 + 0.2^2}$
+
+$R = \sqrt{0.29} \approx 0.53852$
+
+Ángulo de salida
+de p1 (arriba):
+
+$\phi_{\mathrm{sal}} = 180^\circ + \angle(p_1 - z_0) - \angle(p_1 - p_2)$
+
+$\phi_{\mathrm{sal}} = 180^\circ + 21.80^\circ - 90^\circ$
+
+$\phi_{\mathrm{sal}} = +111.80^\circ$
+
+*(De p2 sale con
+-111.80
+grados.)*
+
+Punto de ingreso
+al eje real:
+
+$z_l = 0.3 - 0.53852$
+
+$z_l \approx -0.23852$
+
+Ganancia en el
+punto de
+ingreso:
+
+$K_l = -\frac{z_l^2 - 1.6z_l + 0.68}{3z_l - 0.9}$
+
+$K_l \approx 0.69234$
+
+---
+
+### 3. Estable
+
+Ecuación
+característica:
+
+$z^2 + (3K - 1.6)z + (0.68 - 0.9K) = 0$
+
+Criterio de Jury
+de orden 2:
+
+1) En z = 1:
+
+$0.08 + 2.1K > 0 \Rightarrow K > -0.0381$
+
+2) En z = -1:
+
+$3.28 - 3.9K > 0 \Rightarrow K < 0.84103$
+
+3) Módulo:
+
+$|0.68 - 0.9K| < 1 \Rightarrow K < 1.8667$
+
+Rango estable
+para K positiva:
+
+$0 < K < 0.84103$
+
+Cruce con el
+círculo unidad:
+
+$z = -1\ (K = 0.84103)$
+
+Esbozo ASCII:
+
+```
+    Im
+    ^
+  .-+-.
+ /  |  x\
+<o--+--+->Re
+-.2 .3 .8
+ \  |  x/
+  '-+-'
+```
+
+---
+
+## Apartado b)
+
+Asentamiento en
+2 segundos.
+
+Criterio del 2%:
+
+$\sigma = \frac{4}{t_s} = \frac{4}{2} = 2\ \mathrm{s}^{-1}$
+
+Radio en z:
+
+$r = e^{-\sigma T} = e^{-0.4} \approx 0.67032$
+
+El controlador
+más simple es un
+proporcional:
+
+$C(z) = K$
+
+Sobre el arco
+complejo se
+cumple:
+
+$a_0 = r^2$
+
+$0.68 - 0.9K = e^{-0.8} \approx 0.44933$
+
+$K = \frac{0.68 - 0.44933}{0.9} \approx 0.25630$
+
+Polos en lazo
+cerrado:
+
+$z_{1,2} \approx 0.41555 \pm j\,0.52597$
+
+Estable y cumple
+ts = 2 s. Queda
+error estacion.
+(salida final
+0.8706), pues no
+se pide Tipo 1.
+
+---
+
+## Apartado c)
+
+Amortiguamiento
+crítico.
+
+Con controlador
+proporcional, el
+único polo doble
+real está en el
+punto de
+ingreso:
+
+$K = K_l \approx 0.69234$
+
+$z_{1,2} \approx -0.23852$
+
+Advertencia:
+Al ser un polo
+real negativo
+(ángulo pi), la
+respuesta
+alterna
+de signo en cada
+muestra y no
+equivale en
+rigor a factor
+unidad:
+
+$\zeta \approx 0.415 \neq 1$
+
+Para obtener un
+amortiguamiento
+crítico real
+(polo doble en
+(0, 1)) habría
+que cancelar los
+polos complejos.
+
+---
+
+## Apartado d)
+
+Diseño por LdR
+con 2 ceros y
+2 polos.
+
+### 1. Polos zd
+
+Requisitos:
+
+$\zeta = 0.7$
+
+$t_s(2\%) = 2\ \mathrm{s}$
+
+$\sigma = 2\ \mathrm{s}^{-1}$
+
+$\omega_n = \frac{\sigma}{\zeta} \approx 2.85714\ \mathrm{rad/s}$
+
+$\omega_d = \omega_n\sqrt{1 - 0.7^2} \approx 2.04041\ \mathrm{rad/s}$
+
+Mapeo al plano z
+(T = 0.2 s):
+
+$r = e^{-0.4} \approx 0.67032$
+
+$\theta = \omega_d T \approx 0.40808\ \mathrm{rad}$
+
+$\theta \approx 23.38^\circ$
+
+Polo deseado:
+
+$z_d \approx 0.61528 + j\,0.26602$
+
+---
+
+### 2. Cancela
+
+Los dos polos
+complejos de la
+planta están
+dentro del
+círculo unidad:
+
+$|0.8 \pm j\,0.2| = \sqrt{0.68} \approx 0.8246 < 1$
+
+Los cancelamos
+con los 2 ceros
+del controlador,
+y ponemos un
+polo en z = 1
+(Tipo 1, para
+seguimiento y
+rechazo) y otro
+polo libre en
+b2:
+
+$D(z) = K\frac{z^2 - 1.6z + 0.68}{(z - 1)(z - b_2)}$
+
+Lazo abierto
+resultante:
+
+$L(z) = \frac{3K(z - 0.3)}{(z - 1)(z - b_2)}$
+
+---
+
+### 3. Fase y K
+
+Ángulos hacia
+el polo deseado:
+
+Cero en 0.3:
+
+$\angle(z_d - 0.3) = \arctan\left(\frac{0.26602}{0.31528}\right) = 40.16^\circ$
+
+Polo en 1:
+
+$\angle(z_d - 1) = 180^\circ - \arctan\left(\frac{0.26602}{0.38472}\right) = 145.34^\circ$
+
+Condición de
+fase para el
+polo libre b2:
+
+$\phi_{b2} = 40.16^\circ - 145.34^\circ + 180^\circ = 74.82^\circ$
+
+Posición de b2:
+
+$b_2 = 0.61528 - \frac{0.26602}{\tan(74.82^\circ)}$
+
+$b_2 \approx 0.54309$
+
+Condición de
+módulo:
+
+$K = \frac{|z_d - 1||z_d - b_2|}{3|z_d - 0.3|}$
+
+$K \approx 0.10418$
+
+Controlador
+final diseñado:
+
+$D(z) = 0.1042\frac{z^2 - 1.6z + 0.68}{(z - 1)(z - 0.5431)}$
+
+---
+
+### 4. Chequeo
+
+Respuesta ante
+referencia:
+No quedan polos
+extra; los dos
+únicos polos son
+zd y su conjug.:
+
+$t_{s,\mathrm{sim}}(2\%) = 2.00\ \mathrm{s}$
+
+Sobreimpulso:
+5.41%.
+
+Perturbación en
+la entrada de la
+planta:
+Los polos
+cancelados
+siguen siendo
+excitables
+(no ocultos a la
+perturbación):
+
+$\sigma_{\mathrm{canc}} = -\frac{\ln\sqrt{0.68}}{0.2} \approx 0.964\ \mathrm{s}^{-1}$
+
+$t_s \approx \frac{4}{0.964} \approx 4.15\ \mathrm{s}$
+
+*(Simulación:
+7.0 s al 2% por
+el pico
+inicial.)*
+
+*(Nota: si se
+cancela el cero
+0.3 y se fija un
+cero en 0.8, el
+polo extra cae
+en 0.8763 y es
+más lento que
+zd.)*
